@@ -44,13 +44,13 @@ export function DemoGuide({ adminDemo }: { adminDemo: boolean }) {
           </li>
           <li>
             <span className="font-medium">Check out</span> as a guest, no
-            account needed. Keep the order link: it is how you get back to the
-            order.
+            account needed: your order&apos;s private link is how you get back
+            to it, so keep it.
           </li>
           <li>
-            <span className="font-medium">Pay</span> with GCash, Maya, a card or
-            cash on delivery on the gateway&apos;s test page. No real money
-            moves.
+            <span className="font-medium">Pay</span> online on the
+            gateway&apos;s test page to see the order marked Paid; no real money
+            moves. Cash on delivery is offered too.
           </li>
           {adminDemo && (
             <li>

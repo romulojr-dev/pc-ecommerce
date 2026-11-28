@@ -28,10 +28,17 @@ export type HomeProducts = {
 export type HomeBrand = { name: string; slug: string }
 
 // Featured products, then deals without them, in one snapshot so the two
-// never show the same product
-export async function loadHomeProducts(): Promise<HomeProducts> {
+// never show the same product. `excludeSkus` keeps parts the page already
+// shows elsewhere (the builder example) out of Featured.
+export async function loadHomeProducts(
+  excludeSkus: readonly string[] = []
+): Promise<HomeProducts> {
   const featured = await db.product.findMany({
-    where: { isFeatured: true, status: "ACTIVE" },
+    where: {
+      isFeatured: true,
+      status: "ACTIVE",
+      sku: { notIn: [...excludeSkus] },
+    },
     select: { id: true, ...productCardSelect },
     orderBy: [
       { category: { sortOrder: "asc" } },
@@ -84,11 +91,38 @@ export async function loadHomeBrands(): Promise<HomeBrand[]> {
   return brands.sort((a, b) => a.name.localeCompare(b.name, "en"))
 }
 
+// The slugs of the `limit` brands with the most active products (ties by
+// name), for Shop by brand's first line; the rest open from "All n brands"
+export async function loadTopBrandSlugs(limit: number): Promise<string[]> {
+  const brands = await db.brand.findMany({
+    where: { products: { some: { status: "ACTIVE" } } },
+    select: {
+      name: true,
+      slug: true,
+      _count: { select: { products: { where: { status: "ACTIVE" } } } },
+    },
+  })
+  return brands
+    .sort(
+      (a, b) =>
+        b._count.products - a._count.products ||
+        a.name.localeCompare(b.name, "en")
+    )
+    .slice(0, limit)
+    .map(({ slug }) => slug)
+}
+
 // The cached versions the page uses. The loaders above are exported for the
 // tests, since unstable_cache needs Next's request context.
 export const getHomeProducts = unstable_cache(
   loadHomeProducts,
   ["home-products"],
+  { tags: [PRODUCTS_TAG], revalidate: HOME_REVALIDATE }
+)
+
+export const getTopBrandSlugs = unstable_cache(
+  loadTopBrandSlugs,
+  ["home-top-brands"],
   { tags: [PRODUCTS_TAG], revalidate: HOME_REVALIDATE }
 )
 

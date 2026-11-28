@@ -44,8 +44,7 @@ test("shows the sections in order", async ({ page }) => {
     "Featured products",
     "Deals",
     "Shop by brand",
-    "Why shop with PC Silicon",
-    "Share the build, or check it out in one go",
+    "Share it, or send the whole build to your cart",
   ]
   const tops: number[] = []
   for (const name of names) {
@@ -98,7 +97,7 @@ test("the demo guide shows its steps and links to the builder", async ({
 }) => {
   await page.goto("/")
   // Open by default, so a reviewer sees the steps without looking for them
-  await expect(page.getByText("No real money moves.")).toBeVisible()
+  await expect(page.getByText(/no real money moves/)).toBeVisible()
   await expect(
     page.getByRole("main").getByRole("link", { name: "PC Builder" })
   ).toHaveAttribute("href", "/builder")
@@ -173,6 +172,8 @@ test("Open this build loads the example into the builder", async ({ page }) => {
   await band.getByRole("button", { name: "Open this build" }).click()
   await expect(page).toHaveURL("/builder")
   const main = page.getByRole("main")
+  // A one-time tip says what to try next
+  await expect(main.getByText(/Next, choose memory/)).toBeVisible()
   await expect(main).toContainText("AMD Ryzen 5 7600")
   await expect(main).toContainText("ASUS ROG Strix B650-A Gaming WiFi")
 })

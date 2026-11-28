@@ -13,6 +13,11 @@ import type { ExamplePart } from "@/lib/home"
 import { productHref } from "@/lib/site"
 import { cn, focusRing } from "@/lib/utils"
 
+// What the builder says after Open this build: the build alone has no
+// issues, so it points at the part that brings one back
+export const EXAMPLE_HINT =
+  "This is the example build. Next, choose memory: the Kingston FURY Beast DDR4 kit won't fit this board. Turn on Show all in the picker to see why."
+
 // The example build as an Open in builder plan, or null when one of its parts
 // is no longer active (the button then just doesn't show)
 export function examplePlan(parts: Record<string, ExamplePart>) {
@@ -79,8 +84,7 @@ export function BuilderBand({ parts }: { parts: Record<string, ExamplePart> }) {
         <figcaption className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b px-4 py-3 text-sm sm:px-5 sm:py-4">
           <span className="min-w-0">
             <span className="block text-xs text-muted-foreground">
-              Example build (not yours), and what the builder says about three
-              parts for it
+              Example build
             </span>
             {EXAMPLE_BUILD.map((part, index) => (
               <span key={part.sku} className="font-medium">
@@ -94,6 +98,7 @@ export function BuilderBand({ parts }: { parts: Record<string, ExamplePart> }) {
               plan={plan}
               label="Open this build"
               variant="outline"
+              hint={EXAMPLE_HINT}
               className="h-8"
             />
           )}
@@ -101,30 +106,29 @@ export function BuilderBand({ parts }: { parts: Record<string, ExamplePart> }) {
         <ul className="divide-y">
           {EXAMPLE_CANDIDATES.map(
             ({ slot, sku, name, replaces, plain, fit }) => (
-              <li
-                key={sku}
-                className="grid gap-x-6 gap-y-1.5 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5 sm:py-4"
-              >
-                <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground">
-                    {SLOT_COPY[slot].name}
-                    {replaces && <>, instead of the {replaces}</>}
-                  </p>
-                  <PartName
-                    name={name}
-                    part={parts[sku]}
-                    className="text-sm font-medium"
-                  />
-                </div>
-                <div className="text-xs sm:pt-4">
+              // The verdict sits right under the part's name, so the two
+              // read together at any width
+              <li key={sku} className="flex flex-col gap-1 px-4 py-3 sm:px-5">
+                <p className="text-xs text-muted-foreground">
+                  {SLOT_COPY[slot].name}
+                  {replaces && <>, instead of the {replaces}</>}
+                </p>
+                <PartName
+                  name={name}
+                  part={parts[sku]}
+                  className="text-sm font-medium"
+                />
+                <div className="flex flex-wrap items-baseline gap-x-2 text-xs">
                   <FitLabel fit={fit} />
+                  {plain && (
+                    <span className="text-sm text-foreground">{plain}</span>
+                  )}
                 </div>
-                {plain && <p className="text-sm sm:col-span-2">{plain}</p>}
                 {"issues" in fit &&
                   fit.issues.map((issue) => (
                     <p
                       key={issue.rule}
-                      className="text-xs leading-relaxed text-pretty text-muted-foreground sm:col-span-2"
+                      className="text-xs leading-relaxed text-pretty text-muted-foreground"
                     >
                       <span className="sr-only">The builder says: </span>
                       {issue.message}

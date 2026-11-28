@@ -1,6 +1,11 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest"
 
-import { HOME_LIMIT, loadHomeBrands, loadHomeProducts } from "@/lib/home"
+import {
+  HOME_LIMIT,
+  loadHomeBrands,
+  loadHomeProducts,
+  loadTopBrandSlugs,
+} from "@/lib/home"
 import { db, resetCatalog } from "@/test-support/db"
 
 // The home page's Featured products, Deals and Shop by brand
@@ -207,5 +212,36 @@ describe("brands", () => {
       { name: "beta", slug: "beta" },
       { name: "Zeta", slug: "zeta" },
     ])
+  })
+})
+
+describe("featured without the builder example's parts", () => {
+  it("leaves the excluded SKUs out of Featured", async () => {
+    await insert(
+      { name: "Kept", price: 1000, featured: true },
+      { name: "Example", price: 1000, featured: true }
+    )
+    const { featured } = await loadHomeProducts(["SKU-example"])
+    expect(featured.map((product) => product.name)).toEqual(["Kept"])
+  })
+})
+
+describe("top brands", () => {
+  it("orders by active products, then name, and keeps the limit", async () => {
+    const [{ id: zetaId }, { id: betaId }] = await Promise.all([
+      db.brand.create({ data: { name: "Zeta", slug: "zeta" } }),
+      db.brand.create({ data: { name: "Beta", slug: "beta" } }),
+    ])
+    await insert(
+      { name: "Z1", price: 1000, brandId: zetaId },
+      { name: "Z2", price: 1000, brandId: zetaId },
+      // Drafts don't count
+      { name: "B1", price: 1000, brandId: betaId },
+      { name: "B2", price: 1000, brandId: betaId, status: "DRAFT" },
+      { name: "B3", price: 1000, brandId: betaId, status: "DRAFT" },
+      { name: "A1", price: 1000 }
+    )
+    expect(await loadTopBrandSlugs(3)).toEqual(["zeta", "alpha", "beta"])
+    expect(await loadTopBrandSlugs(1)).toEqual(["zeta"])
   })
 })

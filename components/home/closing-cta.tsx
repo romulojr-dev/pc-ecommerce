@@ -1,8 +1,13 @@
+import { OpenInBuilder } from "@/components/builds/open-in-builder"
 import { BuildCta } from "@/components/home/build-cta"
+import { EXAMPLE_HINT, examplePlan } from "@/components/home/builder-band"
+import type { ExamplePart } from "@/lib/home"
 
-// The page's last word: what happens after a build (sharing, the cart,
-// checkout), with the way back into the builder
-export function ClosingCta() {
+// The page's last word: what happens after a build (a share link, the whole
+// build to the cart, checked again at checkout), and the two ways in: a new
+// build, or the example from the builder band
+export function ClosingCta({ parts }: { parts: Record<string, ExamplePart> }) {
+  const plan = examplePlan(parts)
   return (
     <section
       aria-labelledby="closing-cta"
@@ -13,14 +18,25 @@ export function ClosingCta() {
           id="closing-cta"
           className="text-xl font-semibold tracking-[-0.02em] text-balance"
         >
-          Share the build, or check it out in one go
+          Share it, or send the whole build to your cart
         </h2>
-        <p className="text-sm text-muted-foreground">
-          A share link opens the same build for anyone, and the cart takes the
-          whole build at once, checked again at checkout.
+        <p className="text-sm text-pretty text-muted-foreground">
+          A share link opens the same build for anyone. The cart takes the whole
+          build at once, and checkout checks it again.
         </p>
       </div>
-      <BuildCta />
+      <div className="flex flex-wrap items-center gap-3">
+        {plan && (
+          <OpenInBuilder
+            plan={plan}
+            label="Open the example build"
+            variant="outline"
+            hint={EXAMPLE_HINT}
+            className="h-9"
+          />
+        )}
+        <BuildCta />
+      </div>
     </section>
   )
 }

@@ -37,6 +37,10 @@ export type BuildState = {
   // share-build, Behavior 24). In memory only: the notice shows once, on
   // the visit that opened the shared build.
   sharedGone: BuildChange[]
+  // A one-line tip shown with the notice, e.g. what to try in the home
+  // page's example build. In memory only, like sharedGone, and cleared by
+  // dismissNotice.
+  hint: string | null
   // Plans the add and applies "add" and "raise". Returns null before the
   // read. A "confirm-replace" changes nothing until replace is called.
   add: (slot: Slot, productId: string, stock: number) => AddPlan | null
@@ -56,6 +60,7 @@ export type BuildState = {
   // read, like every action.
   load: (items: readonly BuildItem[], gone: readonly BuildChange[]) => void
   dismissNotice: () => void
+  showHint: (hint: string) => void
 }
 
 // localStorage as JSON. A value that isn't JSON reads as items: null, so
@@ -119,6 +124,7 @@ export function createBuildStore(
           hydrated: false,
           noticeChanges: [],
           sharedGone: [],
+          hint: null,
 
           add(slot, productId, stock) {
             if (!get().hydrated) return null
@@ -217,12 +223,20 @@ export function createBuildStore(
               items: capProducts(parseBuild([...items]).items),
               noticeChanges: [],
               sharedGone: [...gone],
+              hint: null,
             })
           },
 
           // Every set saves the items, so this waits for the read too
           dismissNotice() {
-            if (get().hydrated) set({ noticeChanges: [], sharedGone: [] })
+            if (get().hydrated) {
+              set({ noticeChanges: [], sharedGone: [], hint: null })
+            }
+          },
+
+          // Not saved, so it needs no read first
+          showHint(hint) {
+            set({ hint })
           },
         }
       },

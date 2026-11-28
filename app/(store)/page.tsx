@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { BrandList } from "@/components/home/brand-list"
+import { BRANDS_SHOWN, BrandList } from "@/components/home/brand-list"
 import { BuilderBand } from "@/components/home/builder-band"
 import {
   EXAMPLE_BUILD,
@@ -11,11 +11,15 @@ import { ClosingCta } from "@/components/home/closing-cta"
 import { DemoGuide } from "@/components/home/demo-guide"
 import { HeroBanner } from "@/components/home/hero-banner"
 import { ProductSection } from "@/components/home/product-section"
-import { TrustStrip } from "@/components/home/trust-strip"
 import { Container } from "@/components/layout/container"
 import { getMenuCategories } from "@/lib/categories"
 import { env } from "@/lib/env"
-import { getExampleParts, getHomeBrands, getHomeProducts } from "@/lib/home"
+import {
+  getExampleParts,
+  getHomeBrands,
+  getHomeProducts,
+  getTopBrandSlugs,
+} from "@/lib/home"
 import { searchHref } from "@/lib/listing-params"
 import { socialMetadata } from "@/lib/seo/metadata"
 import { siteConfig } from "@/lib/site"
@@ -39,15 +43,19 @@ export const metadata: Metadata = {
 }
 
 export default async function HomePage() {
-  const [categories, { featured, deals }, brands, exampleParts] =
+  const exampleSkus = [...EXAMPLE_BUILD, ...EXAMPLE_CANDIDATES].map(
+    (part) => part.sku
+  )
+  const [categories, { featured, deals }, brands, topBrands, exampleParts] =
     await Promise.all([
       getMenuCategories(),
-      getHomeProducts(),
+      // Featured leaves out the example's parts, which the band shows
+      getHomeProducts(exampleSkus),
       getHomeBrands(),
-      getExampleParts(
-        [...EXAMPLE_BUILD, ...EXAMPLE_CANDIDATES].map((part) => part.sku)
-      ),
+      getTopBrandSlugs(BRANDS_SHOWN),
+      getExampleParts(exampleSkus),
     ])
+
   // For pre-order labels; as old as the page, at most 10 minutes
   const today = manilaToday()
 
@@ -57,9 +65,9 @@ export default async function HomePage() {
     // as one catalog group, and the closing call back to the builder ends the
     // page with its own margin.
     <Container className="flex flex-col gap-20">
-      {/* The hero and the builder band sit closer (48px), so the band's
+      {/* The hero and the builder band sit closer (40px), so the band's
           three verdicts reach the first screen at 1440 × 900 */}
-      <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-10">
         <div className="flex flex-col gap-3">
           <HeroBanner />
           <DemoGuide adminDemo={Boolean(env.DEMO_ACCOUNT_PASSWORD)} />
@@ -88,9 +96,8 @@ export default async function HomePage() {
           }}
         />
       </div>
-      <BrandList brands={brands} />
-      <TrustStrip />
-      <ClosingCta />
+      <BrandList brands={brands} top={topBrands} />
+      <ClosingCta parts={exampleParts} />
     </Container>
   )
 }

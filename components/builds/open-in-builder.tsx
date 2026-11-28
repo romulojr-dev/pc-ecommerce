@@ -34,12 +34,16 @@ export function OpenInBuilder({
   plan,
   label = "Open in builder",
   variant = "default",
+  hint,
   className,
 }: {
   plan: SharedBuildView["openPlan"]
   // The home page's worked example says what it opens
   label?: string
   variant?: "default" | "outline"
+  // A tip the builder shows with its notice after opening (the home page's
+  // example says what to try next)
+  hint?: string
   className?: string
 }) {
   const router = useRouter()
@@ -56,6 +60,7 @@ export function OpenInBuilder({
     // Already the build that was shared: nothing to replace (D6). /builder
     // loads it as usual, and drops any part that is gone.
     if (canonicalText(items) === canonicalText(plan.snapshotItems)) {
+      if (hint) buildStore.getState().showHint(hint)
       return router.push("/builder")
     }
     setAsking(true)
@@ -63,6 +68,7 @@ export function OpenInBuilder({
 
   function replace() {
     buildStore.getState().load(plan.items, plan.changes)
+    if (hint) buildStore.getState().showHint(hint)
     setAsking(false)
     router.push("/builder")
   }
