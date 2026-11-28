@@ -37,6 +37,7 @@ export function Builder() {
   const noticeChanges = useBuild((state) => state.noticeChanges)
   const sharedGone = useBuild((state) => state.sharedGone)
   const hint = useBuild((state) => state.hint)
+  const hintSlot = useBuild((state) => state.hintSlot)
   const ready = status === "ready"
 
   const summary = useMemo(() => {
@@ -150,6 +151,7 @@ export function Builder() {
                   setQuantity(slot, productId, quantity)
                 }
                 onOpenPicker={openPicker}
+                swapped={ready && slot === hintSlot}
               />
             )
           })}

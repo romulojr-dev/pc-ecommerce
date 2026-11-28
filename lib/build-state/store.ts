@@ -41,6 +41,9 @@ export type BuildState = {
   // page's example build. In memory only, like sharedGone, and cleared by
   // dismissNotice.
   hint: string | null
+  // The slot the hint is about (a home page swap), which the builder marks;
+  // cleared with the hint
+  hintSlot: Slot | null
   // Plans the add and applies "add" and "raise". Returns null before the
   // read. A "confirm-replace" changes nothing until replace is called.
   add: (slot: Slot, productId: string, stock: number) => AddPlan | null
@@ -60,7 +63,7 @@ export type BuildState = {
   // read, like every action.
   load: (items: readonly BuildItem[], gone: readonly BuildChange[]) => void
   dismissNotice: () => void
-  showHint: (hint: string) => void
+  showHint: (hint: string, slot?: Slot) => void
 }
 
 // localStorage as JSON. A value that isn't JSON reads as items: null, so
@@ -125,6 +128,7 @@ export function createBuildStore(
           noticeChanges: [],
           sharedGone: [],
           hint: null,
+          hintSlot: null,
 
           add(slot, productId, stock) {
             if (!get().hydrated) return null
@@ -224,19 +228,25 @@ export function createBuildStore(
               noticeChanges: [],
               sharedGone: [...gone],
               hint: null,
+              hintSlot: null,
             })
           },
 
           // Every set saves the items, so this waits for the read too
           dismissNotice() {
             if (get().hydrated) {
-              set({ noticeChanges: [], sharedGone: [], hint: null })
+              set({
+                noticeChanges: [],
+                sharedGone: [],
+                hint: null,
+                hintSlot: null,
+              })
             }
           },
 
           // Not saved, so it needs no read first
-          showHint(hint) {
-            set({ hint })
+          showHint(hint, slot) {
+            set({ hint, hintSlot: slot ?? null })
           },
         }
       },

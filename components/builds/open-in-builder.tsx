@@ -16,7 +16,7 @@ import {
 import { useBuild } from "@/hooks/use-build"
 import type { SharedBuildView } from "@/lib/build-state/shared"
 import { buildStore } from "@/lib/build-state/store"
-import { canonicalText } from "@/lib/builder"
+import { canonicalText, type Slot } from "@/lib/builder"
 import { cn } from "@/lib/utils"
 
 // What the dialog says about the build it would replace
@@ -36,6 +36,8 @@ export function OpenInBuilder({
   label = "Open in builder",
   variant = "default",
   hint,
+  hintSlot,
+  replaceQuietly,
   ariaLabel,
   className,
 }: {
@@ -46,6 +48,12 @@ export function OpenInBuilder({
   // A tip the builder shows with its notice after opening (the home page's
   // example says what to try next)
   hint?: string
+  // The slot the hint is about, which the builder marks (a home page swap)
+  hintSlot?: Slot
+  // Saved builds this may replace without asking, as canonical texts: the
+  // home page's example and its swaps, so trying one swap after another
+  // doesn't ask each time. Any other saved build is the shopper's own.
+  replaceQuietly?: readonly string[]
   // When several buttons share one label (the home page's swaps)
   ariaLabel?: string
   className?: string
@@ -87,16 +95,18 @@ export function OpenInBuilder({
     if (items.length === 0) return replace()
     // Already the build that was shared: nothing to replace (D6). /builder
     // loads it as usual, and drops any part that is gone.
-    if (canonicalText(items) === canonicalText(plan.snapshotItems)) {
-      if (hint) buildStore.getState().showHint(hint)
+    const saved = canonicalText(items)
+    if (saved === canonicalText(plan.snapshotItems)) {
+      if (hint) buildStore.getState().showHint(hint, hintSlot)
       return go()
     }
+    if (replaceQuietly?.includes(saved)) return replace()
     setAsking(true)
   }
 
   function replace() {
     buildStore.getState().load(plan.items, plan.changes)
-    if (hint) buildStore.getState().showHint(hint)
+    if (hint) buildStore.getState().showHint(hint, hintSlot)
     setAsking(false)
     go()
   }

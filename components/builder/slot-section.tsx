@@ -12,6 +12,7 @@ import {
   type Slot,
 } from "@/lib/builder"
 import { isBuyable } from "@/lib/stock"
+import { cn } from "@/lib/utils"
 
 export type SlotEntry = { quantity: number; data: BuilderPartData }
 
@@ -38,6 +39,9 @@ type SlotSectionProps = {
   onRemove: (productId: string) => void
   onQuantity: (productId: string, quantity: number) => void
   onOpenPicker: OpenPicker
+  // The slot a home page swap changed: a darker border and a "Swapped in"
+  // label, until the notice is dismissed
+  swapped?: boolean
 }
 
 // One builder slot (docs/specs/020-builder-page, Behavior 10–14): its parts,
@@ -51,6 +55,7 @@ export function SlotSection({
   onRemove,
   onQuantity,
   onOpenPicker,
+  swapped = false,
 }: SlotSectionProps) {
   const copy = SLOT_COPY[slot]
   const headingId = `slot-${slot}`
@@ -58,10 +63,20 @@ export function SlotSection({
   return (
     <li
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-lg border p-4"
+      className={cn(
+        "flex flex-col gap-3 rounded-lg border p-4",
+        swapped && "border-foreground"
+      )}
     >
       <h2 id={headingId} className="text-sm font-medium text-muted-foreground">
         {copy.name}
+        {swapped && (
+          <span className="font-normal">
+            <span aria-hidden="true"> · </span>
+            <span className="sr-only">, </span>
+            Swapped in
+          </span>
+        )}
       </h2>
       {loading ? (
         <div className="flex items-center gap-4" aria-hidden="true">

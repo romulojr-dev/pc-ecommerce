@@ -35,11 +35,16 @@ export const siteConfig = {
 // matches the drawer and the home page's tiles.
 export const footerBuildLinks: FooterLink[] = [
   { label: "PC Builder", href: "/builder" },
-  // searchHref("", { onSale: true }); written out, since lib/listing-params
-  // imports this file
-  { label: "Deals", href: `${SEARCH_PATH}?onSale=1` },
   { label: "Your cart", href: "/cart" },
 ]
+
+// The footer's Shop group ends with Deals, after the categories.
+// searchHref("", { onSale: true }); written out, since lib/listing-params
+// imports this file.
+export const footerDealsLink: FooterLink = {
+  label: "Deals",
+  href: `${SEARCH_PATH}?onSale=1`,
+}
 
 // The sign-in page, which offers the read-only demo account when
 // DEMO_ACCOUNT_PASSWORD is set (spec 039); the footer and the home page's

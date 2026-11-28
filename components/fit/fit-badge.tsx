@@ -24,7 +24,7 @@ const COPY: Record<FitAgainst, Record<Shown["kind"], string>> = {
   example: {
     "in-build": "In the example build",
     fits: "Fits the example build",
-    warnings: "Fits, with warnings",
+    warnings: "Fits the example build, with warnings",
     errors: "Doesn't fit the example build",
   },
 }
@@ -63,22 +63,43 @@ export function FitLabel({
 export const isShown = (fit: Fit | null): fit is Shown =>
   fit !== null && fit.kind !== "none"
 
-// A card's hint, in its extra slot (Behavior 7–9). The one-line box is there
-// from the server render on, whether or not a hint ever shows, so a hint
+// A card's hint, in its extra slot (Behavior 7–9). The box is there from
+// the server render on, whether or not a hint ever shows, so a hint
 // appearing after the build loads moves nothing. The reasons are visually
-// hidden text in the card's reading order, errors first.
+// hidden text in the card's reading order, errors first. With `showReason`
+// (the home page's cards) the box is two lines, and a warning or an error
+// also shows its first reason on the second, cut to fit, with the whole
+// message as its title; screen readers read the full list instead.
 export function FitBadge({
   fit,
   against = "saved",
+  showReason = false,
 }: {
   fit: Fit | null
   against?: FitAgainst
+  showReason?: boolean
 }) {
+  const reason =
+    showReason && isShown(fit) && "issues" in fit ? fit.issues[0] : undefined
   return (
-    <div className="min-h-4 text-xs leading-4">
+    <div
+      className={cn(
+        showReason ? "min-h-8 min-w-0" : "min-h-4",
+        "text-xs leading-4"
+      )}
+    >
       {isShown(fit) && (
         <>
           <FitLabel fit={fit} against={against} />
+          {reason && (
+            <p
+              aria-hidden="true"
+              title={reason.message}
+              className="truncate text-muted-foreground"
+            >
+              {reason.message}
+            </p>
+          )}
           {"issues" in fit && (
             <ul className="sr-only">
               {fit.issues.map((issue) => (

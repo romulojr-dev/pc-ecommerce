@@ -78,6 +78,7 @@ export function HomeProductSections({
                             <FitBadge
                               fit={fitById.get(product.fit.id) ?? null}
                               against={against}
+                              showReason
                             />
                           </div>
                         )

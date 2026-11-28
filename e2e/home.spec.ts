@@ -152,7 +152,7 @@ test("the builder band shows real verdicts and starts a build", async ({
   await page.goto("/")
   const band = region(page, "Pick a part, see if it fits")
   await expect(band).toContainText("Fits the example build")
-  await expect(band).toContainText("Fits, with warnings")
+  await expect(band).toContainText("Fits the example build, with warnings")
   await expect(band).toContainText("Doesn't fit the example build")
   await expect(band).toContainText("takes DDR5")
   // The example is complete and priced
@@ -199,13 +199,60 @@ test("Try this swap opens the example with the part blocked", async ({
   ).toBeDisabled()
 })
 
+test("trying a second swap replaces the first without asking, and marks the slot", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await page
+    .getByRole("button", { name: "Try this swap: Kingston FURY Beast" })
+    .click()
+  await expect(page).toHaveURL("/builder")
+  await expect(
+    page.getByRole("heading", { name: /^Memory\W+Swapped in$/ })
+  ).toBeVisible()
+
+  await page.goto("/")
+  await page
+    .getByRole("button", { name: "Try this swap: ASUS Prime GeForce RTX 5070" })
+    .click()
+  // The saved build is the band's own, so there is no Replace dialog
+  await expect(page).toHaveURL("/builder")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(
+    page.getByRole("heading", { name: /^Graphics Card\W+Swapped in$/ })
+  ).toBeVisible()
+  await expect(page.getByRole("main")).toContainText(
+    "ASUS Prime GeForce RTX 5070 OC Edition 12GB"
+  )
+})
+
+test("a build of the shopper's own still asks before a swap replaces it", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: "Open the example build" }).click()
+  await expect(page).toHaveURL("/builder")
+  // Change one part, so it is no longer one of the band's builds
+  await page
+    .getByRole("listitem", { name: "CPU Cooler" })
+    .getByRole("button", { name: "Remove" })
+    .click()
+  await page.goto("/")
+  await page
+    .getByRole("button", { name: "Try this swap: Kingston FURY Beast" })
+    .click()
+  await expect(
+    page.getByRole("dialog", { name: "Replace your current build?" })
+  ).toBeVisible()
+})
+
 test("with no saved build, the cards are checked against the example", async ({
   page,
 }) => {
   await page.goto("/")
   await expect(
     region(page, "Featured products").getByText(
-      /Fits the example build|Fits, with warnings|Doesn't fit the example build/
+      /Fits the example build|Doesn't fit the example build/
     )
   ).not.toHaveCount(0)
   await expect(page.getByText("Fits your build", { exact: true })).toHaveCount(

@@ -82,7 +82,7 @@ export default async function HomePage() {
             id: "featured-products",
             title: "Featured products",
             description:
-              "Picked by the store. Each card says whether the part fits your build, or the example build above until you start one.",
+              "Picked by the store. Checked against your build, or the example above.",
             products: featured,
           },
           {

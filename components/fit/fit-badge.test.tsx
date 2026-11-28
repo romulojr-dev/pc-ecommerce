@@ -76,6 +76,38 @@ describe("FitBadge", () => {
   })
 })
 
+// The home page's cards: a second, visible line with the first reason, and
+// the example build named when it is the one checked against
+describe("FitBadge with showReason", () => {
+  const show = (fit: Fit | null) =>
+    renderToStaticMarkup(<FitBadge fit={fit} showReason against="example" />)
+
+  test("reserves two lines from the server render on", () => {
+    expect(show(null)).toBe(
+      '<div class="min-h-8 min-w-0 text-xs leading-4"></div>'
+    )
+  })
+
+  test("shows the first reason, hidden from screen readers, which read the list", () => {
+    const html = show(errors)
+    expect(html).toContain("Doesn&#x27;t fit the example build")
+    const first = "issues" in errors ? errors.issues[0].message : ""
+    expect(html).toMatch(
+      /<p aria-hidden="true" title="[^"]+" class="truncate text-muted-foreground">/
+    )
+    expect(html).toContain('class="sr-only"')
+    expect(first.length).toBeGreaterThan(0)
+  })
+
+  test("a part that fits shows no reason", () => {
+    expect(show({ kind: "fits" })).not.toContain("title=")
+  })
+
+  test("a warning names the example build too", () => {
+    expect(show(warnings)).toContain("Fits the example build, with warnings")
+  })
+})
+
 describe("FitBadge in a card (E23a)", () => {
   const product: ProductCardData = {
     name: "MSI PRO B760M-A WiFi DDR4",

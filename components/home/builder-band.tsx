@@ -8,7 +8,7 @@ import {
   EXAMPLE_CANDIDATES,
   type ExampleCandidate,
 } from "@/components/home/builder-example"
-import type { BuildItem } from "@/lib/builder"
+import { type BuildItem, canonicalText } from "@/lib/builder"
 import type { FitPart } from "@/lib/build-state/fit"
 import { SLOT_COPY } from "@/lib/build-state/slots"
 import { formatPeso } from "@/lib/format"
@@ -112,19 +112,21 @@ function ExampleBuild({ parts }: { parts: Record<string, ExamplePart> }) {
 function Swap({
   candidate,
   parts,
+  replaceQuietly,
 }: {
   candidate: ExampleCandidate
   parts: Record<string, ExamplePart>
+  replaceQuietly: readonly string[]
 }) {
   const { slot, name, replaces, plain, hint, fit } = candidate
   const plan = examplePlan(parts, candidate)
   return (
-    <li className="flex flex-col items-start gap-1 px-4 py-4 sm:px-5">
+    <li className="flex flex-col items-start gap-1 px-4 py-3 sm:px-5">
       {/* The verdict leads: it is what the builder adds */}
       <p className="text-sm">
         <FitLabel fit={fit} against="example" />
       </p>
-      <p className="text-sm font-medium">{name}</p>
+      <p className="text-sm font-medium text-pretty">{name}</p>
       <p className="text-xs text-muted-foreground">
         {SLOT_COPY[slot].name}, instead of the {replaces}
       </p>
@@ -142,8 +144,10 @@ function Swap({
           label="Try this swap"
           ariaLabel={`Try this swap: ${name}`}
           hint={hint}
+          hintSlot={slot}
+          replaceQuietly={replaceQuietly}
           variant="outline"
-          className="mt-2 h-8 px-3"
+          className="mt-1.5 h-8 px-3"
         />
       )}
     </li>
@@ -158,6 +162,13 @@ function Swap({
 // screen. The hero stays type only (DESIGN.md).
 export function BuilderBand({ parts }: { parts: Record<string, ExamplePart> }) {
   const plan = examplePlan(parts)
+  // The builds this band puts in the builder, which another of its buttons
+  // may replace without asking: trying swaps one after another is play, not
+  // the shopper's own work
+  const replaceQuietly = [
+    plan,
+    ...EXAMPLE_CANDIDATES.map((c) => examplePlan(parts, c)),
+  ].flatMap((each) => (each ? [canonicalText(each.items)] : []))
   return (
     <section
       aria-labelledby="builder-band"
@@ -181,6 +192,7 @@ export function BuilderBand({ parts }: { parts: Record<string, ExamplePart> }) {
               plan={plan}
               label="Open the example build"
               hint={EXAMPLE_HINT}
+              replaceQuietly={replaceQuietly}
               className="h-9 px-4"
             />
           ) : (
@@ -200,7 +212,12 @@ export function BuilderBand({ parts }: { parts: Record<string, ExamplePart> }) {
         </figcaption>
         <ul className="divide-y">
           {EXAMPLE_CANDIDATES.map((candidate) => (
-            <Swap key={candidate.sku} candidate={candidate} parts={parts} />
+            <Swap
+              key={candidate.sku}
+              candidate={candidate}
+              parts={parts}
+              replaceQuietly={replaceQuietly}
+            />
           ))}
         </ul>
       </figure>

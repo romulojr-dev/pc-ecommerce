@@ -451,6 +451,16 @@ describe("hint", () => {
     expect(store.getState().hint).toBeNull()
   })
 
+  test("can name the slot it is about, cleared with it", () => {
+    const { store } = hydrated()
+    store.getState().showHint("A swap.", "gpu")
+    expect(store.getState().hintSlot).toBe("gpu")
+    store.getState().dismissNotice()
+    expect(store.getState().hintSlot).toBeNull()
+    store.getState().showHint("Plain tip.")
+    expect(store.getState().hintSlot).toBeNull()
+  })
+
   test("a later Open in builder clears an old hint", () => {
     const { store } = hydrated()
     store.getState().showHint("Old tip.")

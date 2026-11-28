@@ -11,6 +11,7 @@ import {
   ADMIN_DEMO_HREF,
   categoryHref,
   footerBuildLinks,
+  footerDealsLink,
   type FooterLinkGroup,
   siteConfig,
 } from "@/lib/site"
@@ -34,10 +35,13 @@ function FooterView({ categories, adminDemo }: FooterViewProps) {
   const footerLinkGroups: FooterLinkGroup[] = [
     {
       title: "Shop",
-      links: categories.map(({ name, slug }) => ({
-        label: name,
-        href: categoryHref(slug),
-      })),
+      links: [
+        ...categories.map(({ name, slug }) => ({
+          label: name,
+          href: categoryHref(slug),
+        })),
+        footerDealsLink,
+      ],
     },
     {
       title: "Build",

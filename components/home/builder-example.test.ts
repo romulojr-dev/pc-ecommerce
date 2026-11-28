@@ -44,11 +44,11 @@ test.each(EXAMPLE_CANDIDATES)("$name: $fit.kind", (candidate) => {
   expect("issues" in candidate.fit ? candidate.fit.issues : []).toEqual(issues)
 })
 
-test("the example shows each verdict once", () => {
+test("the example shows each verdict once, the blocked part first", () => {
   expect(EXAMPLE_CANDIDATES.map((c) => c.fit.kind)).toEqual([
-    "fits",
-    "warnings",
     "errors",
+    "warnings",
+    "fits",
   ])
 })
 

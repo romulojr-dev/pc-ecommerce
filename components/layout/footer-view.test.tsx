@@ -19,12 +19,12 @@ test("E39: the footer says it is a demo store and the images illustrate", () => 
   )
 })
 
-test("the Shop group is the category list, in its order and names", () => {
+test("the Shop group is the category list, in its order and names, then Deals", () => {
   const html = renderToStaticMarkup(
     <FooterView categories={categories} adminDemo />
   )
   expect(html).toMatch(
-    /href="\/cpu"[^>]*>CPU<.*href="\/cpu-cooler"[^>]*>CPU Cooler</
+    /href="\/cpu"[^>]*>CPU<.*href="\/cpu-cooler"[^>]*>CPU Cooler<.*>Deals<.*id="footer-build"/
   )
   expect(html).toContain('href="/admin/login"')
 })

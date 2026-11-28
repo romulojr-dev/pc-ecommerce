@@ -3,8 +3,9 @@ import type { Slot } from "@/lib/builder"
 
 // The home page's worked example of the PC Builder (BuilderBand): a complete
 // build of eight seed parts with no issues (spec 001's build A), and three
-// swaps, one per verdict. Written out, so the static home page needs no rules
-// engine or seed data at runtime, but builder-example.test.ts checks the
+// swaps, one per verdict, the blocked one first: it is the product's claim.
+// Written out, so the static home page needs no rules engine or seed data at
+// runtime, but builder-example.test.ts checks the
 // build with checkBuild and recomputes every verdict and message with
 // checkCandidate on the seed parts, so a rule or data change that alters what
 // the builder would say breaks a test instead of leaving this out of date.
@@ -63,13 +64,26 @@ export const EXAMPLE_BUILD: readonly {
 
 export const EXAMPLE_CANDIDATES: readonly ExampleCandidate[] = [
   {
-    slot: "gpu",
-    sku: "PRIME-RTX5070-O12G",
-    name: "ASUS Prime GeForce RTX 5070 OC Edition 12GB",
-    replaces: "ASUS Dual GeForce RTX 4060 OC Edition 8GB",
-    plain: "A faster card, and the 550 W power supply still has room for it.",
-    hint: "This is the example build with the RTX 5070 in place of the RTX 4060. It still fits: the power estimate shows the 550 W supply has room for it.",
-    fit: { kind: "fits" },
+    slot: "memory",
+    sku: "KF432C16BBK2/16",
+    name: "Kingston FURY Beast DDR4-3200 16 GB (2×8 GB) CL16",
+    replaces: "Corsair Vengeance DDR5-6000 32 GB (2×16 GB) CL30",
+    hint: "This is the example build with the Kingston DDR4 kit in place of the DDR5 memory, and the builder blocks it: the board takes DDR5. Add build to cart stays off until you change the memory.",
+    fit: {
+      kind: "errors",
+      issues: [
+        {
+          rule: "memory-type",
+          severity: "error",
+          parts: [
+            { slot: "memory", id: "KF432C16BBK2/16" },
+            { slot: "motherboard", id: "90MB1BP0-M0AAY0" },
+          ],
+          message:
+            "The Kingston FURY Beast DDR4-3200 16 GB (2×8 GB) CL16 is DDR4 memory, but the ASUS ROG Strix B650-A Gaming WiFi takes DDR5.",
+        },
+      ],
+    },
   },
   {
     slot: "cpu",
@@ -96,25 +110,12 @@ export const EXAMPLE_CANDIDATES: readonly ExampleCandidate[] = [
     },
   },
   {
-    slot: "memory",
-    sku: "KF432C16BBK2/16",
-    name: "Kingston FURY Beast DDR4-3200 16 GB (2×8 GB) CL16",
-    replaces: "Corsair Vengeance DDR5-6000 32 GB (2×16 GB) CL30",
-    hint: "This is the example build with the Kingston DDR4 kit in place of the DDR5 memory, and the builder blocks it: the board takes DDR5. Add build to cart stays off until you change the memory.",
-    fit: {
-      kind: "errors",
-      issues: [
-        {
-          rule: "memory-type",
-          severity: "error",
-          parts: [
-            { slot: "memory", id: "KF432C16BBK2/16" },
-            { slot: "motherboard", id: "90MB1BP0-M0AAY0" },
-          ],
-          message:
-            "The Kingston FURY Beast DDR4-3200 16 GB (2×8 GB) CL16 is DDR4 memory, but the ASUS ROG Strix B650-A Gaming WiFi takes DDR5.",
-        },
-      ],
-    },
+    slot: "gpu",
+    sku: "PRIME-RTX5070-O12G",
+    name: "ASUS Prime GeForce RTX 5070 OC Edition 12GB",
+    replaces: "ASUS Dual GeForce RTX 4060 OC Edition 8GB",
+    plain: "A faster card, and the 550 W power supply still has room for it.",
+    hint: "This is the example build with the RTX 5070 in place of the RTX 4060. It still fits: the power estimate shows the 550 W supply has room for it.",
+    fit: { kind: "fits" },
   },
 ]
