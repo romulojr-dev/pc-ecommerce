@@ -30,27 +30,18 @@ export const siteConfig = {
 }
 
 // Only pages that exist: a link is added here when its page ships (guides,
-// saved builds, order tracking and the help pages are later stories)
-export const footerLinkGroups: FooterLinkGroup[] = [
-  {
-    title: "Shop",
-    links: [
-      { label: "CPUs", href: categoryHref("cpu") },
-      { label: "Graphics Cards", href: categoryHref("gpu") },
-      { label: "Motherboards", href: categoryHref("motherboard") },
-      { label: "Memory", href: categoryHref("memory") },
-      { label: "Storage", href: categoryHref("storage") },
-      { label: "Power Supplies", href: categoryHref("psu") },
-    ],
-  },
-  {
-    title: "Build",
-    links: [
-      { label: "PC Builder", href: "/builder" },
-      // searchHref("", { onSale: true }); written out, since lib/listing-params
-      // imports this file
-      { label: "Deals", href: `${SEARCH_PATH}?onSale=1` },
-      { label: "Your cart", href: "/cart" },
-    ],
-  },
+// saved builds, order tracking and the help pages are later stories). The
+// footer's Shop group is the category list itself (getMenuCategories), so it
+// matches the drawer and the home page's tiles.
+export const footerBuildLinks: FooterLink[] = [
+  { label: "PC Builder", href: "/builder" },
+  // searchHref("", { onSale: true }); written out, since lib/listing-params
+  // imports this file
+  { label: "Deals", href: `${SEARCH_PATH}?onSale=1` },
+  { label: "Your cart", href: "/cart" },
 ]
+
+// The sign-in page, which offers the read-only demo account when
+// DEMO_ACCOUNT_PASSWORD is set (spec 039); the footer and the home page's
+// demo guide link to it only then
+export const ADMIN_DEMO_HREF = "/admin/login"

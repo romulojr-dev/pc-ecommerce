@@ -1,15 +1,16 @@
 import { FastDeliveryIcon } from "@/components/icons/fast-delivery-icon"
-import { GenuineSealIcon } from "@/components/icons/genuine-seal-icon"
+import { OrderLinkIcon } from "@/components/icons/order-link-icon"
 import { PaymentCardsIcon } from "@/components/icons/payment-cards-icon"
 import { siteConfig } from "@/lib/site"
 
 // Only what the store really does (PRODUCT.md, "Demo honestly"): no speed or
-// warranty promises a demo store can't keep, and no installments (Phase 2)
+// warranty promises a demo store can't keep, no seals or badges, and no
+// installments (Phase 2). The compatibility check has its own section.
 const items = [
   {
-    icon: GenuineSealIcon,
-    title: "Compatibility checked",
-    text: "Every build is checked part by part before it reaches the cart.",
+    icon: OrderLinkIcon,
+    title: "Guest checkout",
+    text: "No account needed: your order's private link keeps track of it.",
   },
   {
     icon: FastDeliveryIcon,
@@ -28,10 +29,7 @@ const items = [
 // heading here would skip a level.
 export function TrustStrip() {
   return (
-    <section
-      aria-label={`Why shop with ${siteConfig.name}`}
-      className="mb-16 py-2"
-    >
+    <section aria-label={`Why shop with ${siteConfig.name}`} className="py-2">
       <ul className="flex flex-wrap justify-center gap-x-12 gap-y-8">
         {items.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex items-center gap-4">

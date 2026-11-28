@@ -14,9 +14,9 @@ export function HeroBanner() {
         id="hero-title"
         className="max-w-[820px] text-[40px] leading-[1.05] font-light tracking-[-0.035em] md:text-[56px]"
       >
-        <strong className="font-bold">Build a PC</strong> that just{" "}
-        <strong className="font-bold">works,</strong> with solid tech and&nbsp;
-        <strong className="font-bold">solid value.</strong>
+        <strong className="font-bold">Build a PC</strong> where every part is{" "}
+        <strong className="font-bold">checked</strong> before it reaches
+        your&nbsp;<strong className="font-bold">cart.</strong>
       </h1>
     </section>
   )

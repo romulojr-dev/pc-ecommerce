@@ -44,6 +44,7 @@ export function ProductSection({
                 today={today}
                 headingLevel={3}
                 loading="lazy"
+                wideImage
                 className="h-full"
                 // 4 columns in the 1280 px container, 2 below lg
                 sizes="(min-width: 1280px) 296px, (min-width: 1024px) 23vw, 45vw"

@@ -33,19 +33,19 @@ test("home page loads with the store header", async ({ page }) => {
 
 test("shows the sections in order", async ({ page }) => {
   await page.goto("/")
-  // The space before "solid value." is a no-break space; toHaveText
-  // normalizes it
+  // The space before "cart." is a no-break space; toHaveText normalizes it
   await expect(h1(page)).toHaveText(
-    "Build a PC that just works, with solid tech and solid value."
+    "Build a PC where every part is checked before it reaches your cart."
   )
 
   const names = [
-    "Every part is checked against your build before it reaches your cart",
+    "Pick a part, see if it fits",
     "Shop by category",
     "Featured products",
     "Deals",
     "Shop by brand",
     "Why shop with PC Silicon",
+    "Start with a CPU. The builder narrows down the rest.",
   ]
   const tops: number[] = []
   for (const name of names) {
@@ -93,6 +93,16 @@ test("a brand opens its search results", async ({ page }) => {
   await expect(h1(page)).toHaveText("AMD")
 })
 
+test("the demo guide opens and links to the builder", async ({ page }) => {
+  await page.goto("/")
+  const guide = page.getByText("How to try the demo")
+  await guide.click()
+  await expect(page.getByText("No real money moves.")).toBeVisible()
+  await expect(
+    page.getByRole("main").getByRole("link", { name: "PC Builder" })
+  ).toHaveAttribute("href", "/builder")
+})
+
 test("the hero has no buttons or links", async ({ page }) => {
   await page.goto("/")
   const hero = page.getByRole("region", { name: /^Build a PC/ })
@@ -101,20 +111,18 @@ test("the hero has no buttons or links", async ({ page }) => {
   await expect(hero.getByRole("button")).toHaveCount(0)
 })
 
-test("the tiles use short labels and keep the category slugs", async ({
-  page,
-}) => {
+test("the tiles use the categories' names and order", async ({ page }) => {
   await page.goto("/")
   const tiles = region(page, "Shop by category").getByRole("link")
   await expect(tiles).toHaveText([
     "CPU",
-    "Graphics Card",
     "Motherboard",
     "Memory",
     "Storage",
-    "Power Supply",
+    "Graphics Card",
     "Case",
-    "Cooling",
+    "Power Supply",
+    "CPU Cooler",
   ])
   await expect(
     region(page, "Shop by category").getByRole("link", {
@@ -143,10 +151,7 @@ test("the builder band shows real verdicts and starts a build", async ({
   page,
 }) => {
   await page.goto("/")
-  const band = region(
-    page,
-    "Every part is checked against your build before it reaches your cart"
-  )
+  const band = region(page, "Pick a part, see if it fits")
   await expect(band).toContainText("Fits your build")
   await expect(band).toContainText("Fits, with warnings")
   await expect(band).toContainText("Doesn't fit your build")

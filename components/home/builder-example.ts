@@ -13,6 +13,11 @@ export type ExampleCandidate = {
   // The seed part's SKU, which the test resolves
   sku: string
   name: string
+  // The build's part this one would take the place of (one-part slots)
+  replaces?: string
+  // A plain-language reading of the verdict, for a first-time builder; the
+  // builder's own message follows it
+  plain?: string
   fit: Exclude<Fit, { kind: "none" | "in-build" }>
 }
 
@@ -40,6 +45,9 @@ export const EXAMPLE_CANDIDATES: readonly ExampleCandidate[] = [
     slot: "cpu",
     sku: "100-100001084WOF",
     name: "AMD Ryzen 7 9800X3D",
+    replaces: "AMD Ryzen 5 7600",
+    plain:
+      "It fits the socket, but the board may need a firmware update first.",
     fit: {
       kind: "warnings",
       issues: [
@@ -60,6 +68,7 @@ export const EXAMPLE_CANDIDATES: readonly ExampleCandidate[] = [
     slot: "memory",
     sku: "KF432C16BBK2/16",
     name: "Kingston FURY Beast DDR4-3200 16 GB (2×8 GB) CL16",
+    plain: "Wrong memory type: it won't go in this board.",
     fit: {
       kind: "errors",
       issues: [

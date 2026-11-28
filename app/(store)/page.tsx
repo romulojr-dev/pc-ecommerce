@@ -3,11 +3,14 @@ import type { Metadata } from "next"
 import { BrandList } from "@/components/home/brand-list"
 import { BuilderBand } from "@/components/home/builder-band"
 import { CategoryGrid } from "@/components/home/category-grid"
+import { ClosingCta } from "@/components/home/closing-cta"
+import { DemoGuide } from "@/components/home/demo-guide"
 import { HeroBanner } from "@/components/home/hero-banner"
 import { ProductSection } from "@/components/home/product-section"
 import { TrustStrip } from "@/components/home/trust-strip"
 import { Container } from "@/components/layout/container"
 import { getMenuCategories } from "@/lib/categories"
+import { env } from "@/lib/env"
 import { getHomeBrands, getHomeProducts } from "@/lib/home"
 import { searchHref } from "@/lib/listing-params"
 import { socialMetadata } from "@/lib/seo/metadata"
@@ -41,39 +44,41 @@ export default async function HomePage() {
   const today = manilaToday()
 
   return (
-    // The sections stack 80px apart; the trust strip's own margin ends the page.
-    // The builder band comes right after the hero: it is the product's idea
+    // The sections stack 80px apart. The builder band comes right after the
+    // hero: it is the product's idea. Featured and Deals sit closer together,
+    // as one catalog group, and the closing call back to the builder ends the
+    // page with its own margin.
     <Container className="flex flex-col gap-20">
       <div className="flex flex-col gap-3">
         <HeroBanner />
-        <p className="text-sm text-muted-foreground">
-          {siteConfig.name} is a demo store: every flow works, payments run in
-          test mode, and no orders ship.
-        </p>
+        <DemoGuide adminDemo={Boolean(env.DEMO_ACCOUNT_PASSWORD)} />
       </div>
       <BuilderBand />
       <CategoryGrid categories={categories} />
-      <ProductSection
-        id="featured-products"
-        title="Featured products"
-        description="Popular picks for new builds and upgrades."
-        products={featured}
-        today={today}
-      />
-      <ProductSection
-        id="deals-heading"
-        anchor="deals"
-        title="Deals"
-        description="Limited-time prices on parts that finish a build."
-        products={deals}
-        today={today}
-        action={{
-          label: "View all deals",
-          href: searchHref("", { onSale: true }),
-        }}
-      />
+      <div className="flex flex-col gap-14">
+        <ProductSection
+          id="featured-products"
+          title="Featured products"
+          description="A starting point for a balanced build."
+          products={featured}
+          today={today}
+        />
+        <ProductSection
+          id="deals-heading"
+          anchor="deals"
+          title="Deals"
+          description="Parts selling below their list price."
+          products={deals}
+          today={today}
+          action={{
+            label: "View all deals",
+            href: searchHref("", { onSale: true }),
+          }}
+        />
+      </div>
       <BrandList brands={brands} />
       <TrustStrip />
+      <ClosingCta />
     </Container>
   )
 }

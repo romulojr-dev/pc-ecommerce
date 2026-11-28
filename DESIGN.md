@@ -166,9 +166,9 @@ A neutral grey ramp with no hue. Chroma appears only in three status colors.
 **Character:** One family, worked through weight and tracking instead of pairing. Headings are tight and confident (−0.02 to −0.035em); body text is plain and legible at small sizes.
 
 ### Hierarchy
-- **Display** (300 with 700 for emphasis, 56px, 40px on narrow screens, line-height 1.05, −0.035em): the home hero's h1 only. Bold words carry the message ("**Build a PC** that just **works,**…").
+- **Display** (300 with 700 for emphasis, 56px, 40px on narrow screens, line-height 1.05, −0.035em): the home hero's h1 only. Bold words carry the message ("**Build a PC** where every part is **checked** before it reaches your **cart.**"): the h1 states the product's mechanism, not a slogan.
 - **Headline** (600, 30px / `text-3xl`, `tracking-tight`): each page's h1 (Builder, Cart, Checkout, shared build).
-- **Title** (600, 20px / `text-xl`, −0.02em): section h2s, all through `HomeSection` on the home page. The builder band's h2 is one step up (24px / `text-2xl`), as the page's second message. Category tile labels are 18px (`text-lg`) so "Motherboard" fits a 140px tile.
+- **Title** (600, 20px / `text-xl`, −0.02em): section h2s, all through `HomeSection` on the home page. The builder band's h2 is one step up (24px / `text-2xl`), as the page's second message. Category tile labels are 18px (`text-lg`) so "Graphics Card" and "Motherboard" fit a 140px tile. A section's "View all" link sits right after its h2 on the same baseline, underlined.
 - **Body** (400, 14px / `text-sm`): descriptions, form text, footer. Product names on cards are 14px at 500.
 - **Label** (500, 12px / `text-xs`, relaxed leading): buttons, badges, brand lines, stock lines on cards, fit badges.
 
@@ -208,19 +208,22 @@ Compact and quiet; the button text says what happens.
 - **Secondary / Ghost:** Bench Grey fill, or none, with a muted hover. Header icon buttons are ghost `icon-lg`.
 - **Destructive:** red text on a 10% red tint, never a solid red block.
 - **Pressed / Focus / Disabled:** presses move down 1px; focus shows a ring; disabled is 50% opacity with no pointer events.
-- **PC Builder (signature):** the shimmer link, 36px tall, 16px horizontal padding, 14px semibold, Graphite with a Chalk shimmer (reversed in dark mode).
+- **PC Builder (signature):** the shimmer link, 32px tall, 14px horizontal padding, 14px medium (lighter than the logo beside it), Graphite with a Chalk shimmer (reversed in dark mode).
 
 ### Cards / Containers
 - **Product card:** Paper background, 1px hairline border, 14px radius, 12px padding; image in a square Bench Grey well, then brand (Pencil Grey, 12px), name (14px, 500, the card's only link, whose `::after` covers the card), a one-line spec summary, price (semibold, tabular) and stock line. Hover darkens the border; focus rings the whole card. A greyed card (picker) goes to 50% opacity and grayscale on the image.
 - **shadcn Card:** 14px radius, `ring-1` at 10% foreground instead of a border, 16px spacing (12px small).
 
 ### Category Tiles
-Solid Bench Grey, 14px radius, 16px padding, at least 72px tall, no icon or border; the label sits top-left at 18px semibold, −0.02em, and wraps at word breaks (hyphenating only as a last resort). Hover goes to #EBEBEB over 150ms. In dark mode tiles use `neutral-900` (hover `neutral-800`), a step below the image wells, so tiles and product cards stay distinct. Labels use full words ("Motherboard", not "Mobo").
+Solid Bench Grey, 14px radius, 16px padding, at least 72px tall, no icon or border; the label sits top-left at 18px semibold, −0.02em, and wraps at word breaks (hyphenating only as a last resort). Hover goes to the Hairline token (`hover:bg-border`) over 150ms. In dark mode tiles use `neutral-900` (hover `neutral-800`), a step below the image wells, so tiles and product cards stay distinct. **One category list everywhere:** tiles, the header drawer and the footer's Shop group all show `getMenuCategories()` as it comes, with the database's names and order (the builder's slot order: CPU, Motherboard, Memory, Storage, Graphics Card, Case, Power Supply, CPU Cooler). No surface renames or reorders them.
 
 ### Inputs / Fields
 - **Style:** 28px tall, hairline stroke, faint input-grey fill (20%), ≈11px radius, 12–14px text, Pencil Grey placeholder.
 - **Focus:** border turns Ring Grey plus a 2px soft ring.
 - **Error / Disabled:** red border and a red 20% ring on `aria-invalid`; disabled is 50% opacity.
+
+### Home Page Ending
+Featured and Deals form one catalog group (56px apart, not 80) of one row each, with 4:3 image boxes (`ProductCard`'s `wideImage`) so names and prices lead while photos are placeholders. Shop by brand shows its first line (12 brands) and opens the rest from an "All n brands" `<details>`. The trust strip says only true things (guest checkout, delivery or pickup, test-mode payment) with drawn icons, never seals or badges. The page ends with `ClosingCta`, a hairline-bordered row back to the builder.
 
 ### Fit Badge (signature)
 The compatibility verdict wherever a part appears: a 12px medium line of icon plus text, "In your build" (ink, package-check), "Fits your build" (green, circle-check), "Fits, with warnings" (amber, triangle), "Doesn't fit your build" (red, circle-x). It reserves its one-line box from the server render on, so cards never shift, and the reasons follow as visually hidden text.
@@ -229,13 +232,13 @@ The compatibility verdict wherever a part appears: a 12px medium line of icon pl
 Icon plus label, 14px medium on the product page and 12px on cards; only "Out of stock" turns red.
 
 ### Navigation
-The header carries the category drawer (hamburger, "Browse categories", a sheet with a curved edge), the search box, the centred `pc`**silicon** logo (30px, globe-and-chip mark), the PC Builder shimmer link and the cart icon with its count. Its content sits in the page container, so its edges line up with the content. Below `md` the logo moves left (24px) and the search box takes its own full-width row. Footer: a top hairline, logo, tagline, two link groups (Shop, Build) in Pencil Grey that turn Ink on hover, and icon links for email, GitHub and LinkedIn. **Footer links name only pages that exist**: a link is added when its page ships, never as a placeholder.
+The header carries the category drawer (hamburger with a visible "Browse" from `md` up, named "Browse categories", a sheet with a curved edge), the search box, the centred `pc`**silicon** logo (30px, globe-and-chip mark), the PC Builder shimmer link and the cart icon with its count. Its content sits in the page container, so its edges line up with the content. Below `md` the logo moves left (24px) and the search box takes its own full-width row. Footer: a top hairline, logo, tagline, two link groups in Pencil Grey that turn Ink on hover (Shop: the category list; Build: PC Builder, Deals, Your cart, and Admin demo when the demo account exists), and icon links for email, GitHub and LinkedIn. The bottom line reads "Built by …"; the store is always called a "demo store", never a "concept project". **Footer links name only pages that exist**: a link is added when its page ships, never as a placeholder.
 
 ### Hero Banner
-A low dark panel (Hero Panel fill, 1px Hero Edge, 14px radius, 14px dot grid; inverted in dark mode) with the display headline left-aligned at up to 820px wide. It has no buttons and no eyebrow label. A one-line demo-store note ("every flow works, payments run in test mode, and no orders ship") sits 12px below it.
+A low dark panel (Hero Panel fill, 1px Hero Edge, 14px radius, 14px dot grid; inverted in dark mode) with the display headline left-aligned at up to 820px wide. It has no buttons and no eyebrow label. A one-line demo-store note ("every flow works, payments run in test mode, and no orders ship") sits 12px below it, with a native `<details>` "How to try the demo" (`DemoGuide`): build, check out as a guest, pay on the gateway's test page, then Admin's demo account.
 
 ### Builder Band
-Right under the hero: the PC Builder's idea shown, not claimed. On the left a 24px h2, one muted paragraph and a primary "Start a build" link (not a shimmer); on the right a hairline-bordered example of a real build with three candidates, one per verdict (fits, warnings, errors), each with its `FitLabel` and the builder's own message in visible text. The verdicts and messages come from the rules engine on seed parts (`components/home/builder-example.test.ts` recomputes them).
+Right under the hero: the PC Builder's idea shown, not claimed. On the left a 24px h2 ("Pick a part, see if it fits"), top-aligned with the example, one muted paragraph and `BuildCta`, a primary link (not a shimmer) that reads "Start a build", or "Continue your build" once the saved build is read and holds parts; on the right a hairline-bordered example of a real build with three candidates, one per verdict (fits, warnings, errors), each with its `FitLabel`, a plain-language line for first-time builders, and the builder's own message in visible text; a swap says what it replaces ("CPU, instead of the AMD Ryzen 5 7600"). The verdicts and messages come from the rules engine on seed parts (`components/home/builder-example.test.ts` recomputes them).
 
 ## Do's and Don'ts
 

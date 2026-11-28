@@ -55,7 +55,7 @@ function SiteHeader({ search }: SiteHeaderProps) {
           <ShimmerLink
             href="/builder"
             className={cn(
-              "h-9 px-3 py-0 text-sm font-semibold md:mr-2 md:px-4",
+              "h-8 px-3 py-0 text-sm font-medium md:mr-2 md:px-3.5",
               focusRing
             )}
           >

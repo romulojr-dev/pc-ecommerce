@@ -14,7 +14,7 @@ type HomeSectionProps = {
 }
 
 // One section of the home page (docs/specs/016-home-page): a region named by
-// its h2, with an optional line and link beside the heading
+// its h2, with an optional link right after the heading and a line under it
 export function HomeSection({
   id,
   title,
@@ -25,28 +25,28 @@ export function HomeSection({
 }: HomeSectionProps) {
   return (
     <section aria-labelledby={id} className={className}>
-      <div className="mb-4 flex items-end justify-between gap-4">
-        <div>
+      <div className="mb-4">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h2
             id={id}
-            className="font-heading text-xl font-semibold tracking-tight"
+            className="font-heading text-xl font-semibold tracking-[-0.02em]"
           >
             {title}
           </h2>
-          {description && (
-            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          {action && (
+            <Link
+              href={action.href}
+              className={cn(
+                "rounded-sm text-sm font-medium underline underline-offset-4 hover:no-underline",
+                focusRing
+              )}
+            >
+              {action.label}
+            </Link>
           )}
         </div>
-        {action && (
-          <Link
-            href={action.href}
-            className={cn(
-              "shrink-0 rounded-sm text-sm font-medium hover:underline",
-              focusRing
-            )}
-          >
-            {action.label}
-          </Link>
+        {description && (
+          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         )}
       </div>
       {children}

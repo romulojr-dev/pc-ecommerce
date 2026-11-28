@@ -146,11 +146,19 @@ function CategoryDrawer({ categories }: { categories: MenuCategory[] }) {
             variant="ghost"
             size="icon-lg"
             aria-label="Browse categories"
-            className={cn("shrink-0", focusRing)}
+            // A visible "Browse" from md up; the accessible name starts with
+            // it (label in name)
+            className={cn(
+              "shrink-0 md:w-auto md:gap-2 md:px-2.5 md:text-sm md:font-medium",
+              focusRing
+            )}
           />
         }
       >
         <MenuIcon aria-hidden="true" className="size-5" />
+        <span aria-hidden="true" className="hidden md:inline">
+          Browse
+        </span>
       </Dialog.Trigger>
       <MotionConfig reducedMotion="user">
         <AnimatePresence>
@@ -213,7 +221,7 @@ function CategoryDrawer({ categories }: { categories: MenuCategory[] }) {
                       href="/builder"
                       onClick={close}
                       className={cn(
-                        "group/builder flex items-center justify-between gap-4 rounded-lg bg-muted p-4 text-sm transition-colors hover:bg-[#EBEBEB] dark:hover:bg-accent/70",
+                        "group/builder flex items-center justify-between gap-4 rounded-lg bg-muted p-4 text-sm transition-colors hover:bg-border dark:hover:bg-accent/70",
                         focusRing
                       )}
                     >
