@@ -5,7 +5,6 @@ import { buttonVariants } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Container } from "@/components/layout/container"
 import { Logo } from "@/components/layout/logo"
-import { NewsletterForm } from "@/components/layout/newsletter-form"
 import { GitHubIcon, LinkedInIcon } from "@/components/layout/social-icons"
 import { footerLinkGroups, siteConfig } from "@/lib/site"
 import { cn, focusRing } from "@/lib/utils"
@@ -18,20 +17,17 @@ const socialLink = cn(
 
 function SiteFooter() {
   return (
-    <footer className="shrink-0">
+    <footer className="shrink-0 border-t">
       <Container>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-16 pt-14">
+        <div className="grid gap-x-16 gap-y-10 pt-12 md:grid-cols-[minmax(0,1fr)_auto]">
           <div className="flex flex-col gap-4">
             <Logo />
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
               {siteConfig.tagline}
             </p>
-            <div className="mt-6">
-              <NewsletterForm />
-            </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-x-12">
+          <div className="grid grid-cols-2 gap-x-12 gap-y-8">
             {footerLinkGroups.map((group) => {
               const headingId = `footer-${group.title.toLowerCase()}`
               return (
@@ -45,7 +41,7 @@ function SiteFooter() {
                         <Link
                           href={link.href}
                           className={cn(
-                            "rounded-sm text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground",
+                            "rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground",
                             focusRing
                           )}
                         >
@@ -62,7 +58,7 @@ function SiteFooter() {
 
         <Separator className="mt-10" />
 
-        <div className="flex items-center justify-between gap-6 py-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5">
           <div className="flex flex-col gap-1">
             <p className="text-sm text-muted-foreground">
               © {new Date().getFullYear()} {siteConfig.name} · A concept project
@@ -72,17 +68,13 @@ function SiteFooter() {
               PC Silicon is a demo store. Product images are for illustration.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="-ml-2 flex items-center gap-1 md:ml-0">
             <a
               href={`mailto:${siteConfig.email}`}
-              className={cn(
-                buttonVariants({ size: "lg" }),
-                focusRing,
-                "mr-1 h-9 gap-2 rounded-xl px-4 text-sm"
-              )}
+              aria-label={`Email ${siteConfig.author}`}
+              className={socialLink}
             >
-              <MailIcon aria-hidden="true" data-icon="inline-start" />
-              {siteConfig.email}
+              <MailIcon aria-hidden="true" />
             </a>
             <a
               href={siteConfig.githubUrl}

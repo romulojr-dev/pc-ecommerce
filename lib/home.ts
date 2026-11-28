@@ -15,7 +15,7 @@ import {
 export const PRODUCTS_TAG = "products"
 
 // Cards per section
-export const HOME_LIMIT = 8
+export const HOME_LIMIT = 4
 
 // How long out-of-band changes (the seed, the Neon console) can take to show
 const HOME_REVALIDATE = 600

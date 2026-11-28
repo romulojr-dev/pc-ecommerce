@@ -29,7 +29,8 @@ export const siteConfig = {
   linkedinUrl: "https://www.linkedin.com/in/romulojr-dev/",
 }
 
-// Placeholder links: most of these routes 404 until their stories ship
+// Only pages that exist: a link is added here when its page ships (guides,
+// saved builds, order tracking and the help pages are later stories)
 export const footerLinkGroups: FooterLinkGroup[] = [
   {
     title: "Shop",
@@ -46,19 +47,10 @@ export const footerLinkGroups: FooterLinkGroup[] = [
     title: "Build",
     links: [
       { label: "PC Builder", href: "/builder" },
-      { label: "Saved Builds", href: "/account/builds" },
-      { label: "Compatibility Guide", href: "/guides/compatibility" },
-      { label: "Build Guides", href: "/guides" },
-    ],
-  },
-  {
-    title: "Support",
-    links: [
-      { label: "Track Order", href: "/orders/track" },
-      { label: "Shipping & Store Pickup", href: "/help/shipping" },
-      { label: "Returns & Warranty", href: "/help/returns" },
-      { label: "Privacy Policy", href: "/privacy" },
-      { label: "Terms of Service", href: "/terms" },
+      // searchHref("", { onSale: true }); written out, since lib/listing-params
+      // imports this file
+      { label: "Deals", href: `${SEARCH_PATH}?onSale=1` },
+      { label: "Your cart", href: "/cart" },
     ],
   },
 ]

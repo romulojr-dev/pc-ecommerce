@@ -3,21 +3,23 @@ import { GenuineSealIcon } from "@/components/icons/genuine-seal-icon"
 import { PaymentCardsIcon } from "@/components/icons/payment-cards-icon"
 import { siteConfig } from "@/lib/site"
 
+// Only what the store really does (PRODUCT.md, "Demo honestly"): no speed or
+// warranty promises a demo store can't keep, and no installments (Phase 2)
 const items = [
   {
-    icon: FastDeliveryIcon,
-    title: "Fast delivery",
-    text: "Quick shipping to your door, or pick it up in store.",
+    icon: GenuineSealIcon,
+    title: "Compatibility checked",
+    text: "Every build is checked part by part before it reaches the cart.",
   },
   {
-    icon: GenuineSealIcon,
-    title: "Genuine parts",
-    text: "Brand-new components with manufacturer warranty.",
+    icon: FastDeliveryIcon,
+    title: "Delivery or pickup",
+    text: "Shipping priced by region and weight, or free store pickup.",
   },
   {
     icon: PaymentCardsIcon,
-    title: "Flexible payment",
-    text: "GCash, Maya, cards, cash on delivery and installments.",
+    title: "Pay your way",
+    text: "GCash, Maya, cards or cash on delivery, all in test mode.",
   },
 ]
 
@@ -28,17 +30,17 @@ export function TrustStrip() {
   return (
     <section
       aria-label={`Why shop with ${siteConfig.name}`}
-      className="mb-20 py-2"
+      className="mb-16 py-2"
     >
-      <ul className="flex flex-wrap justify-center gap-x-16 gap-y-8">
+      <ul className="flex flex-wrap justify-center gap-x-12 gap-y-8">
         {items.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex items-center gap-4">
-            <Icon aria-hidden="true" className="size-16 shrink-0" />
-            <div className="flex w-[180px] flex-col gap-1.5">
+            <Icon aria-hidden="true" className="size-12 shrink-0" />
+            <div className="flex w-60 max-w-full flex-col gap-1">
               <p className="text-base font-semibold tracking-[-0.01em]">
                 {title}
               </p>
-              <p className="text-[13px] leading-[1.55] text-muted-foreground">
+              <p className="text-sm leading-normal text-pretty text-muted-foreground">
                 {text}
               </p>
             </div>

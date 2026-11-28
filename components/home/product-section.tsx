@@ -10,7 +10,7 @@ type ProductSectionProps = {
   // Today in Manila (manilaToday()), for pre-order labels
   today: string
   action?: { label: string; href: string }
-  // Set on Deals, the target of the hero's "Shop deals"
+  // An id to link to the section (Deals has #deals)
   anchor?: string
 }
 

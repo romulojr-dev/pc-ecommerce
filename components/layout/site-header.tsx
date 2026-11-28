@@ -21,32 +21,49 @@ type SiteHeaderProps = {
 
 function SiteHeader({ search }: SiteHeaderProps) {
   return (
-    <header className="grid h-20 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-6 border-b px-6">
-      <div className="flex items-center gap-3">
-        <CategoryMenu />
-        {search}
-      </div>
+    // One grid, two arrangements. Desktop (md+): drawer and search | logo |
+    // tools, the logo centred, inside the page container so its edges line up
+    // with the content. Narrow: drawer | logo | tools, with search on its own
+    // full-width row below. The left group is display: contents when narrow,
+    // so the drawer and search place themselves by grid area.
+    <header className="shrink-0 border-b">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-6 py-3 [grid-template-areas:'menu_logo_nav'_'search_search_search'] md:h-20 md:grid-cols-[1fr_auto_1fr] md:gap-x-6 md:py-0 md:[grid-template-areas:'left_logo_nav']">
+        <div className="contents md:flex md:items-center md:gap-3 md:[grid-area:left]">
+          <div className="[grid-area:menu]">
+            <CategoryMenu />
+          </div>
+          <div className="min-w-0 [grid-area:search] md:w-full md:max-w-65">
+            {search}
+          </div>
+        </div>
 
-      <Link
-        href="/"
-        aria-label={`${siteConfig.name} home`}
-        className={cn("rounded-md", focusRing)}
-      >
-        <Logo />
-      </Link>
-
-      <nav
-        aria-label="Shop tools"
-        className="flex items-center gap-2 justify-self-end"
-      >
-        <ShimmerLink
-          href="/builder"
-          className={cn("mr-2 h-9 px-4 py-0 text-sm font-semibold", focusRing)}
+        <Link
+          href="/"
+          aria-label={`${siteConfig.name} home`}
+          className={cn(
+            "min-w-0 justify-self-start rounded-md [grid-area:logo] md:justify-self-center",
+            focusRing
+          )}
         >
-          PC Builder
-        </ShimmerLink>
-        <CartLink className={iconLink} />
-      </nav>
+          <Logo className="text-2xl md:text-3xl [&_svg]:size-7 md:[&_svg]:size-9" />
+        </Link>
+
+        <nav
+          aria-label="Shop tools"
+          className="flex items-center gap-1 justify-self-end [grid-area:nav] md:gap-2"
+        >
+          <ShimmerLink
+            href="/builder"
+            className={cn(
+              "h-9 px-3 py-0 text-sm font-semibold md:mr-2 md:px-4",
+              focusRing
+            )}
+          >
+            PC Builder
+          </ShimmerLink>
+          <CartLink className={iconLink} />
+        </nav>
+      </div>
     </header>
   )
 }

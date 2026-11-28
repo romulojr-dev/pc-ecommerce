@@ -40,6 +40,7 @@ test("shows the sections in order", async ({ page }) => {
   )
 
   const names = [
+    "Every part is checked against your build before it reaches your cart",
     "Shop by category",
     "Featured products",
     "Deals",
@@ -59,7 +60,7 @@ test("shows the sections in order", async ({ page }) => {
   )
   await expect(
     region(page, "Featured products").getByRole("article")
-  ).toHaveCount(8)
+  ).toHaveCount(4)
   await expect(region(page, "Deals").getByRole("article")).not.toHaveCount(0)
 })
 
@@ -108,7 +109,7 @@ test("the tiles use short labels and keep the category slugs", async ({
   await expect(tiles).toHaveText([
     "CPU",
     "Graphics Card",
-    "Mobo",
+    "Motherboard",
     "Memory",
     "Storage",
     "Power Supply",
@@ -116,21 +117,60 @@ test("the tiles use short labels and keep the category slugs", async ({
     "Cooling",
   ])
   await expect(
-    region(page, "Shop by category").getByRole("link", { name: "Mobo" })
+    region(page, "Shop by category").getByRole("link", {
+      name: "Motherboard",
+    })
   ).toHaveAttribute("href", "/motherboard")
 })
 
-// The page content only: the header's narrow layout is later work (Phase 2)
-test("nothing in the content overflows at 375px", async ({ page }) => {
+// The header, the content and the footer
+test("nothing on the page overflows at 375px", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 })
   await page.goto("/")
   await expect(h1(page)).toHaveCSS("font-size", "40px")
   const overflowing = await page.evaluate(() =>
-    [...document.querySelectorAll("main *")]
+    [...document.querySelectorAll("body *")]
+      // Off-screen on purpose (the skip link until focused, sr-only text),
+      // or clipped decoration (the shimmer's travelling light)
+      .filter((el) => el.closest(".sr-only, [aria-hidden='true']") === null)
       .filter((el) => el.getBoundingClientRect().right > window.innerWidth)
       .map((el) => el.outerHTML.slice(0, 80))
   )
   expect(overflowing).toEqual([])
+})
+
+test("the builder band shows real verdicts and starts a build", async ({
+  page,
+}) => {
+  await page.goto("/")
+  const band = region(
+    page,
+    "Every part is checked against your build before it reaches your cart"
+  )
+  await expect(band).toContainText("Fits your build")
+  await expect(band).toContainText("Fits, with warnings")
+  await expect(band).toContainText("Doesn't fit your build")
+  await expect(band).toContainText("takes DDR5")
+  await band.getByRole("link", { name: "Start a build" }).click()
+  await expect(page).toHaveURL("/builder")
+  await expect(h1(page)).toHaveText("PC Builder")
+})
+
+test("the footer links only to pages that exist", async ({ page }) => {
+  await page.goto("/")
+  const footer = page.getByRole("contentinfo")
+  const hrefs = await footer
+    .getByRole("link")
+    .evaluateAll((links) =>
+      links
+        .map((link) => link.getAttribute("href")!)
+        .filter((href) => href.startsWith("/"))
+    )
+  expect(hrefs.length).toBeGreaterThan(0)
+  for (const href of hrefs) {
+    const response = await page.request.get(href)
+    expect(response.status(), href).toBe(200)
+  }
 })
 
 test("the header's PC Builder link opens the builder", async ({ page }) => {

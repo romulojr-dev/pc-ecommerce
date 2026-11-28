@@ -1,5 +1,7 @@
 import Link from "next/link"
 
+import { HomeSection } from "@/components/home/home-section"
+
 import type { MenuCategory } from "@/lib/categories"
 import { categoryHref } from "@/lib/site"
 import type { BuilderCategorySlug } from "@/lib/specs/registry"
@@ -15,7 +17,7 @@ export const CATEGORY_TILES: readonly {
 }[] = [
   { slug: "cpu", label: "CPU" },
   { slug: "gpu", label: "Graphics Card" },
-  { slug: "motherboard", label: "Mobo" },
+  { slug: "motherboard", label: "Motherboard" },
   { slug: "memory", label: "Memory" },
   { slug: "storage", label: "Storage" },
   { slug: "psu", label: "Power Supply" },
@@ -50,30 +52,26 @@ export function CategoryGrid({ categories }: { categories: MenuCategory[] }) {
   if (tiles.length === 0) return null
 
   return (
-    <section aria-labelledby="shop-by-category">
-      <h2
-        id="shop-by-category"
-        className="text-[22px] font-semibold tracking-[-0.02em]"
-      >
-        Shop by category
-      </h2>
-      <ul className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3">
+    <HomeSection id="shop-by-category" title="Shop by category">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3">
         {tiles.map(({ label, href }) => (
           <li key={href} className="flex min-w-0">
             <Link
               href={href}
               className={cn(
-                "flex min-h-[88px] w-full min-w-0 items-start rounded-lg bg-muted p-4 text-left [overflow-wrap:anywhere] transition-colors duration-150 hover:bg-[#EBEBEB] dark:hover:bg-neutral-700/60",
+                // Dark mode sits the tiles a step below the image wells
+                // (bg-muted), so tiles and product cards don't merge
+                "flex min-h-18 w-full min-w-0 items-start rounded-lg bg-muted p-4 text-left break-words hyphens-auto transition-colors duration-150 hover:bg-[#EBEBEB] dark:bg-neutral-900 dark:hover:bg-neutral-800",
                 focusRing
               )}
             >
-              <span className="text-xl leading-[1.15] font-semibold tracking-[-0.02em]">
+              <span className="text-lg leading-[1.15] font-semibold tracking-[-0.02em]">
                 {label}
               </span>
             </Link>
           </li>
         ))}
       </ul>
-    </section>
+    </HomeSection>
   )
 }

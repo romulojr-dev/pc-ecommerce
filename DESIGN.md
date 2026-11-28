@@ -117,7 +117,7 @@ components:
 
 **Creative North Star: "The Quiet Workbench"**
 
-PC Silicon is a tidy builder's bench. The surfaces are white and calm, the tools (filters, quantity steppers, Add to build) sit in reach without shouting, and what stands out is the work itself: the parts, their prices, and whether they fit. Everything is black ink on white paper, set in Geist with tight negative tracking, on softly rounded 14px corners. The one dark object on the bench is the home page's dot-gridded hero panel, which works like the dark mat a builder lays a motherboard on.
+PC Silicon is a tidy builder's bench. The surfaces are white and calm, the tools (filters, quantity steppers, Add to build) sit in reach without shouting, and what stands out is the work itself: the parts, their prices, and whether they fit. Everything is black ink on white paper, set in Geist with tight negative tracking, on softly rounded 14px corners. The one dark object on the bench is the home page's dot-gridded hero panel, which works like the dark mat a builder lays a motherboard on. In dark mode it inverts to a chalk panel with ink type, so it stays the strongest contrast on the page.
 
 The density is compact, from the shadcn `base-mira` style: 28px controls, 12–14px text in working areas, generous 80px gaps only between home-page sections. Brand lives in precise details (the light-and-bold weight mix in the hero, the `pc`**silicon** wordmark with its globe-and-chip mark, tabular numerals on prices), not in color. Color appears only when it means something: whether a part fits, is out of stock, or has failed.
 
@@ -128,7 +128,7 @@ Dark mode is fully supported (`next-themes`, system default, the `d` key toggles
 - Flat surfaces: hairline borders, 1px rings and muted fills, no drop shadows.
 - Geist throughout, with negative tracking on headings and tabular numbers on prices.
 - Compact controls (28px) with a solid, clearly visible focus ring.
-- One dark panel (the hero) and one animated element (the PC Builder shimmer button).
+- One contrasting panel (the hero) and one glowing, looping element (the PC Builder shimmer button).
 
 ## Colors
 
@@ -145,7 +145,7 @@ A neutral grey ramp with no hue. Chroma appears only in three status colors.
 - **Pencil Grey** (`oklch(0.556 0 0)`, #737373): secondary text (brands, spec summaries, descriptions, footer links).
 - **Hairline** (`oklch(0.922 0 0)`, #E5E5E5): borders and input strokes. In dark mode, white at 10% / 15%.
 - **Ring Grey** (`oklch(0.708 0 0)`, #A1A1A1): focus rings.
-- **Hero Panel / Hero Dot / Hero Edge** (#0A0A0A / #2A2A2A / #404040): the fixed dark hero panel, its 14px dot grid and its 1px edge. These stay dark in both themes.
+- **Hero Panel / Hero Dot / Hero Edge** (#0A0A0A / #2A2A2A / #404040): the fixed dark hero panel, its 14px dot grid and its 1px edge. In dark mode the panel inverts to `neutral-100` with `#D4D4D4` dots, a `neutral-300` edge and `neutral-950` type, because dark on dark would erase its job.
 
 ### Status (meaning only)
 - **Error Red** (`oklch(0.577 0.245 27.325)`): "Doesn't fit your build", "Out of stock", destructive actions and invalid fields. Destructive buttons are tinted (red at 10%), not solid.
@@ -168,7 +168,7 @@ A neutral grey ramp with no hue. Chroma appears only in three status colors.
 ### Hierarchy
 - **Display** (300 with 700 for emphasis, 56px, 40px on narrow screens, line-height 1.05, −0.035em): the home hero's h1 only. Bold words carry the message ("**Build a PC** that just **works,**…").
 - **Headline** (600, 30px / `text-3xl`, `tracking-tight`): each page's h1 (Builder, Cart, Checkout, shared build).
-- **Title** (600, 20–22px, −0.02em): section h2s ("Shop by category", home sections) and category tile labels.
+- **Title** (600, 20px / `text-xl`, −0.02em): section h2s, all through `HomeSection` on the home page. The builder band's h2 is one step up (24px / `text-2xl`), as the page's second message. Category tile labels are 18px (`text-lg`) so "Motherboard" fits a 140px tile.
 - **Body** (400, 14px / `text-sm`): descriptions, form text, footer. Product names on cards are 14px at 500.
 - **Label** (500, 12px / `text-xs`, relaxed leading): buttons, badges, brand lines, stock lines on cards, fit badges.
 
@@ -192,7 +192,7 @@ Flat. Surfaces sit on the page with no drop shadows; depth comes from three thin
 ### Named Rules
 **The Flat Bench Rule.** No `box-shadow` on cards, tiles, panels or overlays. Separation is a border, a ring or a fill. (Known drift: the stock shadcn primitives still ship `shadow-md` on dropdown and select popups and `shadow-lg` on the sheet; remove them when those files are next touched rather than copying them. 1px `shadow-[0_0_0_1px…]` rings in the sidebar are borders, not elevation.)
 
-**The One Shimmer Rule.** The PC Builder shimmer button (a light travelling around its border, with an inset highlight) is the only animated, glowing element, and it marks the product's differentiator. It stops under `prefers-reduced-motion`. Don't reuse it for other actions.
+**The One Shimmer Rule.** The PC Builder shimmer button (a light travelling around its border, with an inset highlight) is the only glowing, looping element, and it marks the product's differentiator. It stops under `prefers-reduced-motion`. Don't reuse it for other actions. The one other authored motion is the category drawer's entrance (a curved edge that settles flat, and its links' letter ripple on hover); it runs only when the visitor opens the drawer and drops its movement under reduced motion. Nothing else animates beyond short color transitions.
 
 ## Shapes
 
@@ -215,7 +215,7 @@ Compact and quiet; the button text says what happens.
 - **shadcn Card:** 14px radius, `ring-1` at 10% foreground instead of a border, 16px spacing (12px small).
 
 ### Category Tiles
-Solid Bench Grey, 14px radius, 16px padding, at least 88px tall, no icon or border; the label sits top-left at 20px semibold, −0.02em, and wraps rather than overflows. Hover goes to #EBEBEB over 150ms.
+Solid Bench Grey, 14px radius, 16px padding, at least 72px tall, no icon or border; the label sits top-left at 18px semibold, −0.02em, and wraps at word breaks (hyphenating only as a last resort). Hover goes to #EBEBEB over 150ms. In dark mode tiles use `neutral-900` (hover `neutral-800`), a step below the image wells, so tiles and product cards stay distinct. Labels use full words ("Motherboard", not "Mobo").
 
 ### Inputs / Fields
 - **Style:** 28px tall, hairline stroke, faint input-grey fill (20%), ≈11px radius, 12–14px text, Pencil Grey placeholder.
@@ -229,10 +229,13 @@ The compatibility verdict wherever a part appears: a 12px medium line of icon pl
 Icon plus label, 14px medium on the product page and 12px on cards; only "Out of stock" turns red.
 
 ### Navigation
-The header carries the category drawer (hamburger, "Browse categories", a sheet with a curved edge), the search box, the centred `pc`**silicon** logo (30px, globe-and-chip mark), the PC Builder shimmer link and the cart icon with its count. Footer: logo, tagline, newsletter form, three link groups in Pencil Grey that turn Ink on hover, and social icons.
+The header carries the category drawer (hamburger, "Browse categories", a sheet with a curved edge), the search box, the centred `pc`**silicon** logo (30px, globe-and-chip mark), the PC Builder shimmer link and the cart icon with its count. Its content sits in the page container, so its edges line up with the content. Below `md` the logo moves left (24px) and the search box takes its own full-width row. Footer: a top hairline, logo, tagline, two link groups (Shop, Build) in Pencil Grey that turn Ink on hover, and icon links for email, GitHub and LinkedIn. **Footer links name only pages that exist**: a link is added when its page ships, never as a placeholder.
 
 ### Hero Banner
-A low dark panel (Hero Panel fill, 1px Hero Edge, 14px radius, 14px dot grid) with the display headline left-aligned at up to 820px wide. It has no buttons and no eyebrow label.
+A low dark panel (Hero Panel fill, 1px Hero Edge, 14px radius, 14px dot grid; inverted in dark mode) with the display headline left-aligned at up to 820px wide. It has no buttons and no eyebrow label. A one-line demo-store note ("every flow works, payments run in test mode, and no orders ship") sits 12px below it.
+
+### Builder Band
+Right under the hero: the PC Builder's idea shown, not claimed. On the left a 24px h2, one muted paragraph and a primary "Start a build" link (not a shimmer); on the right a hairline-bordered example of a real build with three candidates, one per verdict (fits, warnings, errors), each with its `FitLabel` and the builder's own message in visible text. The verdicts and messages come from the rules engine on seed parts (`components/home/builder-example.test.ts` recomputes them).
 
 ## Do's and Don'ts
 

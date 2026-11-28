@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { BrandList } from "@/components/home/brand-list"
+import { BuilderBand } from "@/components/home/builder-band"
 import { CategoryGrid } from "@/components/home/category-grid"
 import { HeroBanner } from "@/components/home/hero-banner"
 import { ProductSection } from "@/components/home/product-section"
@@ -40,9 +41,17 @@ export default async function HomePage() {
   const today = manilaToday()
 
   return (
-    // The sections stack 80px apart; the trust strip's own margin ends the page
+    // The sections stack 80px apart; the trust strip's own margin ends the page.
+    // The builder band comes right after the hero: it is the product's idea
     <Container className="flex flex-col gap-20">
-      <HeroBanner />
+      <div className="flex flex-col gap-3">
+        <HeroBanner />
+        <p className="text-sm text-muted-foreground">
+          {siteConfig.name} is a demo store: every flow works, payments run in
+          test mode, and no orders ship.
+        </p>
+      </div>
+      <BuilderBand />
       <CategoryGrid categories={categories} />
       <ProductSection
         id="featured-products"

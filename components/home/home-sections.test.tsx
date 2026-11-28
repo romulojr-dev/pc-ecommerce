@@ -16,7 +16,7 @@ test("the tiles use the design's labels and order and keep the slugs", () => {
   expect(categoryTiles(seeded)).toEqual([
     { label: "CPU", href: "/cpu" },
     { label: "Graphics Card", href: "/gpu" },
-    { label: "Mobo", href: "/motherboard" },
+    { label: "Motherboard", href: "/motherboard" },
     { label: "Memory", href: "/memory" },
     { label: "Storage", href: "/storage" },
     { label: "Power Supply", href: "/psu" },
@@ -57,9 +57,15 @@ test("the trust strip has three items with decorative icons", () => {
   expect(html.match(/<li/g)).toHaveLength(3)
   expect(html.match(/<svg[^>]*aria-hidden="true"/g)).toHaveLength(3)
   expect(html).not.toMatch(/<h[1-6]/)
-  for (const title of ["Fast delivery", "Genuine parts", "Flexible payment"]) {
+  for (const title of [
+    "Compatibility checked",
+    "Delivery or pickup",
+    "Pay your way",
+  ]) {
     expect(html).toContain(title)
   }
+  // Nothing the demo store can't do (PRODUCT.md, "Demo honestly")
+  expect(html).not.toMatch(/installments|Fast delivery|Genuine parts/)
 })
 
 test("the seal's rosette has 180 points and closes", () => {

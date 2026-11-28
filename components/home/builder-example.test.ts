@@ -1,0 +1,40 @@
+import { expect, test } from "vitest"
+
+import {
+  EXAMPLE_BUILD,
+  EXAMPLE_CANDIDATES,
+} from "@/components/home/builder-example"
+import { type AnyBuildPart, checkCandidate } from "@/lib/builder"
+import { buildOf, seedPart } from "@/test-support/seed-parts"
+
+// The home page's example says what the builder really says
+const build = buildOf(
+  ...EXAMPLE_BUILD.map((p) => seedPart(p.slot, p.sku) as AnyBuildPart)
+)
+
+test("the example build's names are the seed parts'", () => {
+  for (const part of EXAMPLE_BUILD) {
+    expect(seedPart(part.slot, part.sku).name).toBe(part.name)
+  }
+})
+
+test.each(EXAMPLE_CANDIDATES)("$name: $fit.kind", (candidate) => {
+  const part = seedPart(candidate.slot, candidate.sku)
+  expect(part.name).toBe(candidate.name)
+  const issues = checkCandidate(build, candidate.slot, part)
+  const kind = issues.some((issue) => issue.severity === "error")
+    ? "errors"
+    : issues.length > 0
+      ? "warnings"
+      : "fits"
+  expect(kind).toBe(candidate.fit.kind)
+  expect("issues" in candidate.fit ? candidate.fit.issues : []).toEqual(issues)
+})
+
+test("the example shows each verdict once", () => {
+  expect(EXAMPLE_CANDIDATES.map((c) => c.fit.kind)).toEqual([
+    "fits",
+    "warnings",
+    "errors",
+  ])
+})
