@@ -5,8 +5,8 @@ import { useMemo } from "react"
 import { FitBadge } from "@/components/fit/fit-badge"
 import { HomeSection } from "@/components/home/home-section"
 import { ProductCard } from "@/components/product/product-card"
-import { useFits } from "@/hooks/use-fits"
-import type { Fit } from "@/lib/build-state/fit"
+import { useFitsOrExample } from "@/hooks/use-fits"
+import type { Fit, FitPart } from "@/lib/build-state/fit"
 import type { ListingProduct } from "@/lib/products"
 
 export type HomeProductSection = {
@@ -22,14 +22,19 @@ export type HomeProductSection = {
 // Featured products and Deals (docs/specs/016-home-page): compact rows of
 // product cards, two per line from md up, with a small image so names and
 // prices lead. A section with no products renders nothing. Each card carries
-// the "Fits your build" hint against the saved build (docs/specs/023): one
-// parts request for both sections, and the badge's one-line box is there
-// from the server render on, so nothing moves when the hints arrive.
+// the "Fits your build" hint against the saved build (docs/specs/023), or,
+// with no saved build, against the builder band's example build, labelled
+// as such, so a first visit sees the builder's verdicts here too. One parts
+// request for both sections, and the badge's one-line box is there from the
+// server render on, so nothing moves when the hints arrive.
 export function HomeProductSections({
   sections,
+  example,
   today,
 }: {
   sections: HomeProductSection[]
+  // The example build's parts, or null when one of them is gone
+  example: FitPart[] | null
   // Today in Manila (manilaToday()), for pre-order labels
   today: string
 }) {
@@ -40,7 +45,7 @@ export function HomeProductSections({
       ),
     [sections]
   )
-  const fits = useFits(withFit)
+  const { fits, against } = useFitsOrExample(withFit, example)
   const fitById = new Map<string, Fit | undefined>(
     withFit.map((part, index) => [part.id, fits?.[index]])
   )
@@ -72,6 +77,7 @@ export function HomeProductSections({
                           <div className="mt-1">
                             <FitBadge
                               fit={fitById.get(product.fit.id) ?? null}
+                              against={against}
                             />
                           </div>
                         )

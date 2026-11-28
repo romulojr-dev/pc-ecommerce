@@ -19,6 +19,9 @@ export type ExampleCandidate = {
   // A plain-language reading of the verdict, for a first-time builder. An
   // error shows the builder's own message instead, which already says why.
   plain?: string
+  // What the builder says after Try this swap opens the example with this
+  // part in place
+  hint: string
   fit: Exclude<Fit, { kind: "none" | "in-build" }>
 }
 
@@ -65,6 +68,7 @@ export const EXAMPLE_CANDIDATES: readonly ExampleCandidate[] = [
     name: "ASUS Prime GeForce RTX 5070 OC Edition 12GB",
     replaces: "ASUS Dual GeForce RTX 4060 OC Edition 8GB",
     plain: "A faster card, and the 550 W power supply still has room for it.",
+    hint: "This is the example build with the RTX 5070 in place of the RTX 4060. It still fits: the power estimate shows the 550 W supply has room for it.",
     fit: { kind: "fits" },
   },
   {
@@ -73,7 +77,8 @@ export const EXAMPLE_CANDIDATES: readonly ExampleCandidate[] = [
     name: "AMD Ryzen 7 9800X3D",
     replaces: "AMD Ryzen 5 7600",
     plain:
-      "It fits the socket, but the board may need a firmware update first.",
+      "It fits the socket, but the board may need a BIOS update (new firmware for the board) before it can start this processor.",
+    hint: "This is the example build with the Ryzen 7 9800X3D in place of the Ryzen 5 7600. It fits, with a warning about the board's BIOS: you can still add it to the cart, and the builder asks you to confirm the warning first.",
     fit: {
       kind: "warnings",
       issues: [
@@ -95,6 +100,7 @@ export const EXAMPLE_CANDIDATES: readonly ExampleCandidate[] = [
     sku: "KF432C16BBK2/16",
     name: "Kingston FURY Beast DDR4-3200 16 GB (2×8 GB) CL16",
     replaces: "Corsair Vengeance DDR5-6000 32 GB (2×16 GB) CL30",
+    hint: "This is the example build with the Kingston DDR4 kit in place of the DDR5 memory, and the builder blocks it: the board takes DDR5. Add build to cart stays off until you change the memory.",
     fit: {
       kind: "errors",
       issues: [

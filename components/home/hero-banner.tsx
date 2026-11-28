@@ -12,7 +12,7 @@ export function HeroBanner() {
     >
       <h1
         id="hero-title"
-        className="max-w-[820px] text-[40px] leading-[1.05] font-light tracking-[-0.035em] md:text-[56px]"
+        className="max-w-[1000px] text-[40px] leading-[1.05] font-light tracking-[-0.035em] md:text-[56px]"
       >
         <strong className="font-bold">Build a PC</strong> where every part is{" "}
         <strong className="font-bold">checked</strong> before it reaches

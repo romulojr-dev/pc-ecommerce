@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { CircleCheckIcon } from "lucide-react"
 
 import { OpenInBuilder } from "@/components/builds/open-in-builder"
@@ -7,25 +6,29 @@ import { BuildCta } from "@/components/home/build-cta"
 import {
   EXAMPLE_BUILD,
   EXAMPLE_CANDIDATES,
+  type ExampleCandidate,
 } from "@/components/home/builder-example"
 import type { BuildItem } from "@/lib/builder"
+import type { FitPart } from "@/lib/build-state/fit"
 import { SLOT_COPY } from "@/lib/build-state/slots"
 import { formatPeso } from "@/lib/format"
 import type { ExamplePart } from "@/lib/home"
-import { productHref } from "@/lib/site"
-import { cn, focusRing } from "@/lib/utils"
 
-// What the builder says after Open this build: the build is complete and has
-// no issues, so it says what to do with it, and where to see a check fail
+// What the builder says after Open the example build: the build is complete
+// and has no issues, so it says what to do with it. Each swap opens with its
+// own hint (builder-example.ts), so this one needn't teach the picker.
 export const EXAMPLE_HINT =
-  "This is the example build: all eight parts fit. Add build to cart to try checkout, or change the memory to the Kingston FURY Beast DDR4 kit (turn on Show all in the picker) to see a part that doesn't fit."
+  "This is the example build: all eight parts fit. Add build to cart to try checkout."
 
-// The example build as an Open in builder plan, or null when one of its parts
-// is no longer active
-export function examplePlan(parts: Record<string, ExamplePart>) {
+// The example build as an Open in builder plan, with one slot's part swapped
+// for a candidate's, or null when a part it needs is no longer active
+export function examplePlan(
+  parts: Record<string, ExamplePart>,
+  swap?: Pick<ExampleCandidate, "slot" | "sku">
+) {
   const items: BuildItem[] = []
   for (const { slot, sku } of EXAMPLE_BUILD) {
-    const part = parts[sku]
+    const part = parts[slot === swap?.slot ? swap.sku : sku]
     if (!part) return null
     items.push({ slot, productId: part.id, quantity: 1 })
   }
@@ -43,32 +46,23 @@ export function exampleTotal(parts: Record<string, ExamplePart>) {
   return total
 }
 
-// A part's name, linked to its product page while it is active
-function PartName({
-  name,
-  part,
-  className,
-}: {
-  name: string
-  part: ExamplePart | undefined
-  className?: string
-}) {
-  if (!part) return <span className={className}>{name}</span>
-  return (
-    <Link
-      href={productHref(part.categorySlug, part.slug)}
-      className={cn(
-        "rounded-sm underline-offset-4 hover:underline",
-        focusRing,
-        className
-      )}
-    >
-      {name}
-    </Link>
-  )
+// The example build's parts as the rules see them, for the home page's
+// cards, or null when one is gone or can't be checked
+export function exampleFitParts(
+  parts: Record<string, ExamplePart>
+): FitPart[] | null {
+  const fits: FitPart[] = []
+  for (const { sku } of EXAMPLE_BUILD) {
+    const fit = parts[sku]?.fit
+    if (!fit) return null
+    fits.push(fit)
+  }
+  return fits
 }
 
-// The complete example build: slot, part and price, then the total
+// The complete example build: slot, part and price, then the total. Names
+// are plain text: the builder links every part, and the band's buttons are
+// its only actions.
 function ExampleBuild({ parts }: { parts: Record<string, ExamplePart> }) {
   const total = exampleTotal(parts)
   return (
@@ -92,7 +86,9 @@ function ExampleBuild({ parts }: { parts: Record<string, ExamplePart> }) {
               <span className="col-span-2 text-xs text-muted-foreground sm:col-span-1">
                 {SLOT_COPY[slot].name}
               </span>
-              <PartName name={name} part={part} className="truncate" />
+              <span className="truncate" title={name}>
+                {name}
+              </span>
               <span className="text-right tabular-nums">
                 {part ? formatPeso(part.price) : "No longer sold"}
               </span>
@@ -110,16 +106,62 @@ function ExampleBuild({ parts }: { parts: Record<string, ExamplePart> }) {
   )
 }
 
+// One swap: the verdict, the part, what it replaces, why, and Try this swap,
+// which opens the example with this part in place so the builder shows the
+// verdict itself
+function Swap({
+  candidate,
+  parts,
+}: {
+  candidate: ExampleCandidate
+  parts: Record<string, ExamplePart>
+}) {
+  const { slot, name, replaces, plain, hint, fit } = candidate
+  const plan = examplePlan(parts, candidate)
+  return (
+    <li className="flex flex-col items-start gap-1 px-4 py-4 sm:px-5">
+      {/* The verdict leads: it is what the builder adds */}
+      <p className="text-sm">
+        <FitLabel fit={fit} against="example" />
+      </p>
+      <p className="text-sm font-medium">{name}</p>
+      <p className="text-xs text-muted-foreground">
+        {SLOT_COPY[slot].name}, instead of the {replaces}
+      </p>
+      {plain && <p className="mt-1 text-sm text-pretty">{plain}</p>}
+      {fit.kind === "errors" &&
+        fit.issues.map((issue) => (
+          <p key={issue.rule} className="mt-1 text-sm text-pretty">
+            <span className="sr-only">The builder says: </span>
+            {issue.message}
+          </p>
+        ))}
+      {plan && (
+        <OpenInBuilder
+          plan={plan}
+          label="Try this swap"
+          ariaLabel={`Try this swap: ${name}`}
+          hint={hint}
+          variant="outline"
+          className="mt-2 h-8 px-3"
+        />
+      )}
+    </li>
+  )
+}
+
 // How the PC Builder works, right under the hero: the product's one idea
 // shown with a complete, priced build that opens in the builder, and three
-// swaps with the builder's real verdicts (builder-example.ts). The hero stays
-// type only (DESIGN.md).
+// swaps with the builder's real verdicts (builder-example.ts), each of which
+// opens in the builder too, so a reviewer can see a part blocked there in
+// one click. The buttons come before the table, so they reach the first
+// screen. The hero stays type only (DESIGN.md).
 export function BuilderBand({ parts }: { parts: Record<string, ExamplePart> }) {
   const plan = examplePlan(parts)
   return (
     <section
       aria-labelledby="builder-band"
-      className="grid items-start gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      className="grid items-start gap-x-16 gap-y-8 lg:grid-cols-2"
     >
       <div className="flex flex-col items-start gap-4">
         <h2
@@ -131,14 +173,13 @@ export function BuilderBand({ parts }: { parts: Record<string, ExamplePart> }) {
         <p className="max-w-[52ch] text-sm leading-relaxed text-pretty text-muted-foreground">
           The PC Builder compares each part with everything you have chosen:
           socket, memory type, size and power. A part that doesn&apos;t fit says
-          why.
+          why. Open the example below, or start with an empty builder.
         </p>
-        <ExampleBuild parts={parts} />
         <div className="flex flex-wrap items-center gap-3">
           {plan ? (
             <OpenInBuilder
               plan={plan}
-              label="Open this build"
+              label="Open the example build"
               hint={EXAMPLE_HINT}
               className="h-9 px-4"
             />
@@ -150,6 +191,7 @@ export function BuilderBand({ parts }: { parts: Record<string, ExamplePart> }) {
           )}
           <BuildCta variant="outline" />
         </div>
+        <ExampleBuild parts={parts} />
       </div>
 
       <figure className="rounded-lg border">
@@ -157,32 +199,9 @@ export function BuilderBand({ parts }: { parts: Record<string, ExamplePart> }) {
           What if you swapped a part?
         </figcaption>
         <ul className="divide-y">
-          {EXAMPLE_CANDIDATES.map(
-            ({ slot, sku, name, replaces, plain, fit }) => (
-              <li key={sku} className="flex flex-col gap-1 px-4 py-4 sm:px-5">
-                {/* The verdict leads: it is what the builder adds */}
-                <p className="text-sm">
-                  <FitLabel fit={fit} />
-                </p>
-                <PartName
-                  name={name}
-                  part={parts[sku]}
-                  className="text-sm font-medium"
-                />
-                <p className="text-xs text-muted-foreground">
-                  {SLOT_COPY[slot].name}, instead of the {replaces}
-                </p>
-                {plain && <p className="mt-1 text-sm text-pretty">{plain}</p>}
-                {fit.kind === "errors" &&
-                  fit.issues.map((issue) => (
-                    <p key={issue.rule} className="mt-1 text-sm text-pretty">
-                      <span className="sr-only">The builder says: </span>
-                      {issue.message}
-                    </p>
-                  ))}
-              </li>
-            )
-          )}
+          {EXAMPLE_CANDIDATES.map((candidate) => (
+            <Swap key={candidate.sku} candidate={candidate} parts={parts} />
+          ))}
         </ul>
       </figure>
     </section>

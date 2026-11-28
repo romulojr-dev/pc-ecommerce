@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache"
 
+import { type FitPart, fitPartOf } from "@/lib/build-state/fit"
 import { db } from "@/lib/db"
 import {
   type ListingProduct,
@@ -144,6 +145,9 @@ export type ExamplePart = {
   categorySlug: string
   // effectivePrice, in centavos: what the shopper pays
   price: number
+  // The part as the rules see it, so the home page's cards can be checked
+  // against the example build before the shopper has one of their own
+  fit: FitPart | null
 }
 
 export async function loadExampleParts(
@@ -154,7 +158,9 @@ export async function loadExampleParts(
     select: {
       id: true,
       sku: true,
+      name: true,
       slug: true,
+      specs: true,
       effectivePrice: true,
       category: { select: { slug: true } },
     },
@@ -167,6 +173,12 @@ export async function loadExampleParts(
         slug: row.slug,
         categorySlug: row.category.slug,
         price: row.effectivePrice,
+        fit: fitPartOf({
+          id: row.id,
+          name: row.name,
+          category: row.category.slug,
+          specs: row.specs,
+        }),
       },
     ])
   )

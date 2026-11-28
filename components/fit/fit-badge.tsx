@@ -6,7 +6,7 @@ import {
   TriangleAlertIcon,
 } from "lucide-react"
 
-import type { Fit } from "@/lib/build-state/fit"
+import type { Fit, FitAgainst } from "@/lib/build-state/fit"
 import { cn } from "@/lib/utils"
 
 // The "Fits your build" hint (docs/specs/023-fits-your-build-hints). The
@@ -14,11 +14,19 @@ import { cn } from "@/lib/utils"
 
 type Shown = Exclude<Fit, { kind: "none" }>
 
-const COPY: Record<Shown["kind"], string> = {
-  "in-build": "In your build",
-  fits: "Fits your build",
-  warnings: "Fits, with warnings",
-  errors: "Doesn't fit your build",
+const COPY: Record<FitAgainst, Record<Shown["kind"], string>> = {
+  saved: {
+    "in-build": "In your build",
+    fits: "Fits your build",
+    warnings: "Fits, with warnings",
+    errors: "Doesn't fit your build",
+  },
+  example: {
+    "in-build": "In the example build",
+    fits: "Fits the example build",
+    warnings: "Fits, with warnings",
+    errors: "Doesn't fit the example build",
+  },
 }
 
 const ICON: Record<Shown["kind"], LucideIcon> = {
@@ -36,12 +44,18 @@ const TONE: Record<Shown["kind"], string> = {
 }
 
 // The label with its icon
-export function FitLabel({ fit }: { fit: Shown }) {
+export function FitLabel({
+  fit,
+  against = "saved",
+}: {
+  fit: Shown
+  against?: FitAgainst
+}) {
   const Icon = ICON[fit.kind]
   return (
     <span className={cn("flex items-center gap-1 font-medium", TONE[fit.kind])}>
       <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-      {COPY[fit.kind]}
+      {COPY[against][fit.kind]}
     </span>
   )
 }
@@ -53,12 +67,18 @@ export const isShown = (fit: Fit | null): fit is Shown =>
 // from the server render on, whether or not a hint ever shows, so a hint
 // appearing after the build loads moves nothing. The reasons are visually
 // hidden text in the card's reading order, errors first.
-export function FitBadge({ fit }: { fit: Fit | null }) {
+export function FitBadge({
+  fit,
+  against = "saved",
+}: {
+  fit: Fit | null
+  against?: FitAgainst
+}) {
   return (
     <div className="min-h-4 text-xs leading-4">
       {isShown(fit) && (
         <>
-          <FitLabel fit={fit} />
+          <FitLabel fit={fit} against={against} />
           {"issues" in fit && (
             <ul className="sr-only">
               {fit.issues.map((issue) => (

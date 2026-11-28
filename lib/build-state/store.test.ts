@@ -438,7 +438,7 @@ describe("load", () => {
   })
 })
 
-// The home page's example build: a one-line tip after Open this build
+// The home page's example build: a one-line tip after Open the example build
 describe("hint", () => {
   test("shows with the notice, is never saved, and Dismiss clears it", () => {
     const { store, storage } = hydrated()

@@ -40,7 +40,8 @@ export function DemoGuide({ adminDemo }: { adminDemo: boolean }) {
             <Link href="/builder" className={link}>
               PC Builder
             </Link>{" "}
-            and pick parts, or open the example build below.
+            and pick parts, or open the example build below, then{" "}
+            <span className="font-medium">Add build to cart</span>.
           </li>
           <li>
             <span className="font-medium">Check out</span> as a guest, no

@@ -151,27 +151,27 @@ test("the builder band shows real verdicts and starts a build", async ({
 }) => {
   await page.goto("/")
   const band = region(page, "Pick a part, see if it fits")
-  await expect(band).toContainText("Fits your build")
+  await expect(band).toContainText("Fits the example build")
   await expect(band).toContainText("Fits, with warnings")
-  await expect(band).toContainText("Doesn't fit your build")
+  await expect(band).toContainText("Doesn't fit the example build")
   await expect(band).toContainText("takes DDR5")
   // The example is complete and priced
   await expect(band).toContainText("All 8 parts fit")
   await expect(band).toContainText(/Total\s*₱[\d,]+\.\d\d/)
-  await expect(
-    band.getByRole("link", { name: "AMD Ryzen 7 9800X3D" })
-  ).toHaveAttribute("href", /^\/cpu\//)
-  await band.getByRole("link", { name: "Start a build" }).click()
+  // Its buttons are its only actions: the part names aren't links
+  await expect(band.getByRole("link")).toHaveCount(1)
+  await band.getByRole("link", { name: "Start from scratch" }).click()
   await expect(page).toHaveURL("/builder")
   await expect(h1(page)).toHaveText("PC Builder")
 })
 
-test("Open this build loads the example into the builder", async ({ page }) => {
+test("Open the example build loads the example into the builder", async ({
+  page,
+}) => {
   await page.goto("/")
   const band = region(page, "Pick a part, see if it fits")
-  // The saved build is read after mounting; the button waits for it
-  await page.waitForLoadState("networkidle")
-  await band.getByRole("button", { name: "Open this build" }).click()
+  // A click before the saved build is read waits for it, so no settling
+  await band.getByRole("button", { name: "Open the example build" }).click()
   await expect(page).toHaveURL("/builder")
   const main = page.getByRole("main")
   // A one-time tip says what to try next
@@ -179,6 +179,38 @@ test("Open this build loads the example into the builder", async ({ page }) => {
   await expect(main).toContainText("AMD Ryzen 5 7600")
   await expect(main).toContainText("ASUS ROG Strix B650-A Gaming WiFi")
   await expect(main).toContainText("Thermalright Peerless Assassin 120 SE")
+  // It opens at the top, with the site header in view
+  await expect(page.getByRole("banner")).toBeInViewport()
+})
+
+test("Try this swap opens the example with the part blocked", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await page
+    .getByRole("button", { name: "Try this swap: Kingston FURY Beast" })
+    .click()
+  await expect(page).toHaveURL("/builder")
+  const main = page.getByRole("main")
+  await expect(main.getByText(/the builder blocks it/)).toBeVisible()
+  await expect(main).toContainText("takes DDR5")
+  await expect(
+    main.getByRole("button", { name: "Add build to cart" })
+  ).toBeDisabled()
+})
+
+test("with no saved build, the cards are checked against the example", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await expect(
+    region(page, "Featured products").getByText(
+      /Fits the example build|Fits, with warnings|Doesn't fit the example build/
+    )
+  ).not.toHaveCount(0)
+  await expect(page.getByText("Fits your build", { exact: true })).toHaveCount(
+    0
+  )
 })
 
 test("the footer links only to pages that exist", async ({ page }) => {

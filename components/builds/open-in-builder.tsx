@@ -1,7 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -27,14 +27,16 @@ export function replaceBody(count: number): string {
 // Open in builder (docs/specs/022-share-build, Behavior 20–26). The shared
 // items were already parsed and assembled on the server (`plan`); this saves
 // them as the shopper's build and goes to /builder by client navigation, so
-// the in-memory notice about parts left out survives. It does nothing until
-// the saved build has been read, and its label never depends on it, so the
+// the in-memory notice about parts left out survives. A click before the
+// saved build has been read is remembered and acted on once it has (the
+// button reads busy meanwhile), and its label never depends on it, so the
 // server and the first client render match.
 export function OpenInBuilder({
   plan,
   label = "Open in builder",
   variant = "default",
   hint,
+  ariaLabel,
   className,
 }: {
   plan: SharedBuildView["openPlan"]
@@ -44,6 +46,8 @@ export function OpenInBuilder({
   // A tip the builder shows with its notice after opening (the home page's
   // example says what to try next)
   hint?: string
+  // When several buttons share one label (the home page's swaps)
+  ariaLabel?: string
   className?: string
 }) {
   const router = useRouter()
@@ -51,17 +55,41 @@ export function OpenInBuilder({
   const savedCount = useBuild((state) => state.items.length)
   const button = useRef<HTMLButtonElement>(null)
   const [asking, setAsking] = useState(false)
+  // A click that came before the saved build was read: it waits for the
+  // store to finish reading, then opens
+  const [waiting, setWaiting] = useState(false)
+  const stopWaiting = useRef<(() => void) | null>(null)
+  useEffect(() => () => stopWaiting.current?.(), [])
+
+  function waitThenOpen() {
+    if (stopWaiting.current) return
+    setWaiting(true)
+    stopWaiting.current = buildStore.subscribe((state) => {
+      if (!state.hydrated) return
+      stopWaiting.current?.()
+      stopWaiting.current = null
+      setWaiting(false)
+      open()
+    })
+  }
+
+  // The builder opens at the top of the page, with the site header in view:
+  // a client navigation only scrolls the changed segment into view
+  function go() {
+    window.scrollTo({ top: 0, behavior: "instant" })
+    router.push("/builder")
+  }
 
   function open() {
     // The store as it is now: another tab may have changed it
     const { hydrated, items } = buildStore.getState()
-    if (!hydrated) return
+    if (!hydrated) return waitThenOpen()
     if (items.length === 0) return replace()
     // Already the build that was shared: nothing to replace (D6). /builder
     // loads it as usual, and drops any part that is gone.
     if (canonicalText(items) === canonicalText(plan.snapshotItems)) {
       if (hint) buildStore.getState().showHint(hint)
-      return router.push("/builder")
+      return go()
     }
     setAsking(true)
   }
@@ -70,7 +98,7 @@ export function OpenInBuilder({
     buildStore.getState().load(plan.items, plan.changes)
     if (hint) buildStore.getState().showHint(hint)
     setAsking(false)
-    router.push("/builder")
+    go()
   }
 
   return (
@@ -79,7 +107,12 @@ export function OpenInBuilder({
         ref={button}
         size="lg"
         variant={variant}
-        className={cn("h-10 text-sm", className)}
+        className={cn(
+          "h-10 text-sm aria-busy:cursor-progress aria-busy:opacity-70",
+          className
+        )}
+        aria-label={ariaLabel}
+        aria-busy={waiting || undefined}
         onClick={open}
       >
         {label}

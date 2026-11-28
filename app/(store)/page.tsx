@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 import { BRANDS_SHOWN, BrandList } from "@/components/home/brand-list"
-import { BuilderBand } from "@/components/home/builder-band"
+import { BuilderBand, exampleFitParts } from "@/components/home/builder-band"
 import {
   EXAMPLE_BUILD,
   EXAMPLE_CANDIDATES,
@@ -76,12 +76,13 @@ export default async function HomePage() {
       <CategoryGrid categories={categories} />
       <HomeProductSections
         today={today}
+        example={exampleFitParts(exampleParts)}
         sections={[
           {
             id: "featured-products",
             title: "Featured products",
             description:
-              "Picked by the store. Once you start a build, each card says whether the part fits it.",
+              "Picked by the store. Each card says whether the part fits your build, or the example build above until you start one.",
             products: featured,
           },
           {
