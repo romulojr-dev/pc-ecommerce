@@ -23,7 +23,7 @@ type ProductCardProps = {
   // bought (docs/specs/021-slot-picker, Rules › Greyed cards). The card is
   // muted, the text keeps its contrast.
   greyed?: boolean
-  // A 4:3 image box instead of the square, for teaser rows (the home page)
+  // A 16:9 image box instead of the square, for teaser rows (the home page)
   // where the name and price should lead
   wideImage?: boolean
   // Shown under the card, above the link that covers it, so its buttons
@@ -65,7 +65,7 @@ export function ProductCard({
         loading={loading}
         className={cn(
           layout === "grid" ? "w-full" : "size-24 shrink-0",
-          wideImage && "aspect-[4/3]",
+          wideImage && "aspect-video",
           greyed && "opacity-50 grayscale"
         )}
       />
@@ -102,7 +102,7 @@ export function ProductCard({
             {formatPeso(product.salePrice ?? product.price)}
           </p>
           {product.salePrice !== null && (
-            <p className="text-xs text-muted-foreground tabular-nums">
+            <p className="text-sm text-muted-foreground tabular-nums">
               {/* <s> isn't announced by screen readers, so say it */}
               <span className="sr-only">Was </span>
               <s>{formatPeso(product.price)}</s>

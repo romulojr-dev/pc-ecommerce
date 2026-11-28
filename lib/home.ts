@@ -96,3 +96,36 @@ export const getHomeBrands = unstable_cache(loadHomeBrands, ["home-brands"], {
   tags: [PRODUCTS_TAG],
   revalidate: HOME_REVALIDATE,
 })
+
+// The home page's worked builder example (components/home/builder-example.ts)
+// names seed parts by SKU. This finds the ones that are still active, for
+// the links to their product pages and for Open in builder. A part that was
+// retired or renamed in Admin just loses its link; the example's text is
+// checked against the seed by its own test.
+export type ExamplePart = { id: string; slug: string; categorySlug: string }
+
+export async function loadExampleParts(
+  skus: readonly string[]
+): Promise<Record<string, ExamplePart>> {
+  const rows = await db.product.findMany({
+    where: { sku: { in: [...skus] }, status: "ACTIVE" },
+    select: {
+      id: true,
+      sku: true,
+      slug: true,
+      category: { select: { slug: true } },
+    },
+  })
+  return Object.fromEntries(
+    rows.map((row) => [
+      row.sku,
+      { id: row.id, slug: row.slug, categorySlug: row.category.slug },
+    ])
+  )
+}
+
+export const getExampleParts = unstable_cache(
+  loadExampleParts,
+  ["home-example-parts"],
+  { tags: [PRODUCTS_TAG], revalidate: HOME_REVALIDATE }
+)

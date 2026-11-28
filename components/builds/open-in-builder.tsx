@@ -17,6 +17,7 @@ import { useBuild } from "@/hooks/use-build"
 import type { SharedBuildView } from "@/lib/build-state/shared"
 import { buildStore } from "@/lib/build-state/store"
 import { canonicalText } from "@/lib/builder"
+import { cn } from "@/lib/utils"
 
 // What the dialog says about the build it would replace
 export function replaceBody(count: number): string {
@@ -29,7 +30,18 @@ export function replaceBody(count: number): string {
 // the in-memory notice about parts left out survives. It does nothing until
 // the saved build has been read, and its label never depends on it, so the
 // server and the first client render match.
-export function OpenInBuilder({ plan }: { plan: SharedBuildView["openPlan"] }) {
+export function OpenInBuilder({
+  plan,
+  label = "Open in builder",
+  variant = "default",
+  className,
+}: {
+  plan: SharedBuildView["openPlan"]
+  // The home page's worked example says what it opens
+  label?: string
+  variant?: "default" | "outline"
+  className?: string
+}) {
   const router = useRouter()
   // Reads the saved build after mounting; the count in the dialog follows it
   const savedCount = useBuild((state) => state.items.length)
@@ -57,8 +69,14 @@ export function OpenInBuilder({ plan }: { plan: SharedBuildView["openPlan"] }) {
 
   return (
     <>
-      <Button ref={button} size="lg" className="h-10 text-sm" onClick={open}>
-        Open in builder
+      <Button
+        ref={button}
+        size="lg"
+        variant={variant}
+        className={cn("h-10 text-sm", className)}
+        onClick={open}
+      >
+        {label}
       </Button>
 
       <Dialog open={asking} onOpenChange={setAsking}>

@@ -11,7 +11,7 @@ const link = cn(
 
 // The demo-store note under the hero, with the short walk-through a reviewer
 // needs (PRODUCT.md: browse → build → checkout → paid, unaided). A native
-// <details>, so it opens without JavaScript and keeps its own state.
+// <details>, open by default so a reviewer sees the steps, and closable.
 export function DemoGuide({ adminDemo }: { adminDemo: boolean }) {
   return (
     <div className="flex flex-col gap-2 text-sm text-muted-foreground">
@@ -19,7 +19,7 @@ export function DemoGuide({ adminDemo }: { adminDemo: boolean }) {
         {siteConfig.name} is a demo store: every flow works, payments run in
         test mode, and no orders ship.
       </p>
-      <details className="group">
+      <details open className="group">
         <summary
           className={cn(
             "inline-flex cursor-pointer list-none items-center gap-1 rounded-sm font-medium text-foreground [&::-webkit-details-marker]:hidden",
@@ -32,31 +32,34 @@ export function DemoGuide({ adminDemo }: { adminDemo: boolean }) {
             className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
           />
         </summary>
-        <ol className="mt-3 flex max-w-[68ch] list-decimal flex-col gap-2 pl-5 text-pretty marker:text-foreground">
+        {/* Side by side from md up, so the open steps take two or three
+            lines and the builder band below still reaches the first screen */}
+        <ol className="mt-3 grid list-decimal gap-x-8 gap-y-2 pl-5 text-pretty text-foreground marker:font-medium md:auto-cols-fr md:grid-flow-col md:pl-0 md:[&>li]:ml-5">
           <li>
-            Open the{" "}
+            <span className="font-medium">Build:</span> open the{" "}
             <Link href="/builder" className={link}>
               PC Builder
             </Link>{" "}
-            and pick parts. Anything that doesn&apos;t fit is flagged with the
-            reason.
+            and pick parts. A part that doesn&apos;t fit says why.
           </li>
           <li>
-            Add the build to your cart and check out as a guest; no account
-            needed. Keep the order link: it is how you get back to the order.
+            <span className="font-medium">Check out</span> as a guest, no
+            account needed. Keep the order link: it is how you get back to the
+            order.
           </li>
           <li>
-            Pay with GCash, Maya or a card on the payment gateway&apos;s test
-            page, or choose cash on delivery. No real money moves.
+            <span className="font-medium">Pay</span> with GCash, Maya, a card or
+            cash on delivery on the gateway&apos;s test page. No real money
+            moves.
           </li>
           {adminDemo && (
             <li>
-              See the order from the store&apos;s side: sign in to{" "}
+              <span className="font-medium">See the store&apos;s side:</span>{" "}
+              sign in to{" "}
               <Link href={ADMIN_DEMO_HREF} className={link}>
                 Admin
               </Link>{" "}
-              with the demo account. It can look at everything and change
-              nothing.
+              with the read-only demo account.
             </li>
           )}
         </ol>

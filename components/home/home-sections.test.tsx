@@ -42,7 +42,7 @@ test("the hero is one h1 with light and bold words and no links", () => {
 test("the trust strip has three items with decorative icons", () => {
   const html = renderToStaticMarkup(<TrustStrip />)
   expect(html).toContain('aria-label="Why shop with PC Silicon"')
-  expect(html.match(/<li/g)).toHaveLength(3)
+  expect(html.match(/<li[\s>]/g)).toHaveLength(3)
   expect(html.match(/<svg[^>]*aria-hidden="true"/g)).toHaveLength(3)
   expect(html).not.toMatch(/<h[1-6]/)
   for (const title of [

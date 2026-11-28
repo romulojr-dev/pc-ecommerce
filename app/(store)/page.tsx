@@ -2,6 +2,10 @@ import type { Metadata } from "next"
 
 import { BrandList } from "@/components/home/brand-list"
 import { BuilderBand } from "@/components/home/builder-band"
+import {
+  EXAMPLE_BUILD,
+  EXAMPLE_CANDIDATES,
+} from "@/components/home/builder-example"
 import { CategoryGrid } from "@/components/home/category-grid"
 import { ClosingCta } from "@/components/home/closing-cta"
 import { DemoGuide } from "@/components/home/demo-guide"
@@ -11,7 +15,7 @@ import { TrustStrip } from "@/components/home/trust-strip"
 import { Container } from "@/components/layout/container"
 import { getMenuCategories } from "@/lib/categories"
 import { env } from "@/lib/env"
-import { getHomeBrands, getHomeProducts } from "@/lib/home"
+import { getExampleParts, getHomeBrands, getHomeProducts } from "@/lib/home"
 import { searchHref } from "@/lib/listing-params"
 import { socialMetadata } from "@/lib/seo/metadata"
 import { siteConfig } from "@/lib/site"
@@ -35,11 +39,15 @@ export const metadata: Metadata = {
 }
 
 export default async function HomePage() {
-  const [categories, { featured, deals }, brands] = await Promise.all([
-    getMenuCategories(),
-    getHomeProducts(),
-    getHomeBrands(),
-  ])
+  const [categories, { featured, deals }, brands, exampleParts] =
+    await Promise.all([
+      getMenuCategories(),
+      getHomeProducts(),
+      getHomeBrands(),
+      getExampleParts(
+        [...EXAMPLE_BUILD, ...EXAMPLE_CANDIDATES].map((part) => part.sku)
+      ),
+    ])
   // For pre-order labels; as old as the page, at most 10 minutes
   const today = manilaToday()
 
@@ -49,17 +57,21 @@ export default async function HomePage() {
     // as one catalog group, and the closing call back to the builder ends the
     // page with its own margin.
     <Container className="flex flex-col gap-20">
-      <div className="flex flex-col gap-3">
-        <HeroBanner />
-        <DemoGuide adminDemo={Boolean(env.DEMO_ACCOUNT_PASSWORD)} />
+      {/* The hero and the builder band sit closer (48px), so the band's
+          three verdicts reach the first screen at 1440 × 900 */}
+      <div className="flex flex-col gap-12">
+        <div className="flex flex-col gap-3">
+          <HeroBanner />
+          <DemoGuide adminDemo={Boolean(env.DEMO_ACCOUNT_PASSWORD)} />
+        </div>
+        <BuilderBand parts={exampleParts} />
       </div>
-      <BuilderBand />
       <CategoryGrid categories={categories} />
       <div className="flex flex-col gap-14">
         <ProductSection
           id="featured-products"
           title="Featured products"
-          description="A starting point for a balanced build."
+          description="Hand-picked parts from across the catalog."
           products={featured}
           today={today}
         />

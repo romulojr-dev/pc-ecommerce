@@ -45,7 +45,7 @@ test("shows the sections in order", async ({ page }) => {
     "Deals",
     "Shop by brand",
     "Why shop with PC Silicon",
-    "Start with a CPU. The builder narrows down the rest.",
+    "Share the build, or check it out in one go",
   ]
   const tops: number[] = []
   for (const name of names) {
@@ -93,10 +93,11 @@ test("a brand opens its search results", async ({ page }) => {
   await expect(h1(page)).toHaveText("AMD")
 })
 
-test("the demo guide opens and links to the builder", async ({ page }) => {
+test("the demo guide shows its steps and links to the builder", async ({
+  page,
+}) => {
   await page.goto("/")
-  const guide = page.getByText("How to try the demo")
-  await guide.click()
+  // Open by default, so a reviewer sees the steps without looking for them
   await expect(page.getByText("No real money moves.")).toBeVisible()
   await expect(
     page.getByRole("main").getByRole("link", { name: "PC Builder" })
@@ -156,9 +157,24 @@ test("the builder band shows real verdicts and starts a build", async ({
   await expect(band).toContainText("Fits, with warnings")
   await expect(band).toContainText("Doesn't fit your build")
   await expect(band).toContainText("takes DDR5")
+  await expect(
+    band.getByRole("link", { name: "AMD Ryzen 7 9800X3D" })
+  ).toHaveAttribute("href", /^\/cpu\//)
   await band.getByRole("link", { name: "Start a build" }).click()
   await expect(page).toHaveURL("/builder")
   await expect(h1(page)).toHaveText("PC Builder")
+})
+
+test("Open this build loads the example into the builder", async ({ page }) => {
+  await page.goto("/")
+  const band = region(page, "Pick a part, see if it fits")
+  // The saved build is read after mounting; the button waits for it
+  await page.waitForLoadState("networkidle")
+  await band.getByRole("button", { name: "Open this build" }).click()
+  await expect(page).toHaveURL("/builder")
+  const main = page.getByRole("main")
+  await expect(main).toContainText("AMD Ryzen 5 7600")
+  await expect(main).toContainText("ASUS ROG Strix B650-A Gaming WiFi")
 })
 
 test("the footer links only to pages that exist", async ({ page }) => {

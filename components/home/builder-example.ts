@@ -39,6 +39,7 @@ export const EXAMPLE_CANDIDATES: readonly ExampleCandidate[] = [
     slot: "memory",
     sku: "CMK32GX5M2B6000C30",
     name: "Corsair Vengeance DDR5-6000 32 GB (2×16 GB) CL30",
+    plain: "DDR5, the memory type this board takes.",
     fit: { kind: "fits" },
   },
   {

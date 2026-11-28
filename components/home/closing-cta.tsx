@@ -1,6 +1,7 @@
 import { BuildCta } from "@/components/home/build-cta"
 
-// The page's last word: back to the builder, after the catalog sections
+// The page's last word: what happens after a build (sharing, the cart,
+// checkout), with the way back into the builder
 export function ClosingCta() {
   return (
     <section
@@ -12,10 +13,11 @@ export function ClosingCta() {
           id="closing-cta"
           className="text-xl font-semibold tracking-[-0.02em] text-balance"
         >
-          Start with a CPU. The builder narrows down the rest.
+          Share the build, or check it out in one go
         </h2>
         <p className="text-sm text-muted-foreground">
-          Every part after it is checked against what you already picked.
+          A share link opens the same build for anyone, and the cart takes the
+          whole build at once, checked again at checkout.
         </p>
       </div>
       <BuildCta />
