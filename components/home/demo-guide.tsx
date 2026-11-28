@@ -40,7 +40,7 @@ export function DemoGuide({ adminDemo }: { adminDemo: boolean }) {
             <Link href="/builder" className={link}>
               PC Builder
             </Link>{" "}
-            and pick parts. A part that doesn&apos;t fit says why.
+            and pick parts, or open the example build below.
           </li>
           <li>
             <span className="font-medium">Check out</span> as a guest, no
@@ -48,9 +48,9 @@ export function DemoGuide({ adminDemo }: { adminDemo: boolean }) {
             to it, so keep it.
           </li>
           <li>
-            <span className="font-medium">Pay</span> online on the
+            <span className="font-medium">Pay online</span> on the
             gateway&apos;s test page to see the order marked Paid; no real money
-            moves. Cash on delivery is offered too.
+            moves.
           </li>
           {adminDemo && (
             <li>

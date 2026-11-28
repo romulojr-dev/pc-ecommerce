@@ -31,9 +31,10 @@ export function CategoryGrid({ categories }: { categories: MenuCategory[] }) {
             <Link
               href={href}
               className={cn(
-                // Dark mode sits the tiles a step below the image wells
-                // (bg-muted), so tiles and product cards don't merge
-                "flex min-h-18 w-full min-w-0 items-start rounded-lg bg-muted p-4 text-left break-words hyphens-auto transition-colors duration-150 hover:bg-border dark:bg-neutral-900 dark:ring-1 dark:ring-border dark:ring-inset dark:hover:bg-neutral-800",
+                // Solid fills against the cards' hairline outlines; in dark
+                // mode a step lighter than the page, with no ring, so tiles
+                // and product cards don't merge
+                "flex min-h-18 w-full min-w-0 items-start rounded-lg bg-muted p-4 text-left break-words hyphens-auto transition-colors duration-150 hover:bg-border dark:bg-neutral-800 dark:hover:bg-neutral-700",
                 focusRing
               )}
             >

@@ -7,10 +7,9 @@ import {
   EXAMPLE_CANDIDATES,
 } from "@/components/home/builder-example"
 import { CategoryGrid } from "@/components/home/category-grid"
-import { ClosingCta } from "@/components/home/closing-cta"
 import { DemoGuide } from "@/components/home/demo-guide"
 import { HeroBanner } from "@/components/home/hero-banner"
-import { ProductSection } from "@/components/home/product-section"
+import { HomeProductSections } from "@/components/home/product-section"
 import { Container } from "@/components/layout/container"
 import { getMenuCategories } from "@/lib/categories"
 import { env } from "@/lib/env"
@@ -62,9 +61,9 @@ export default async function HomePage() {
   return (
     // The sections stack 80px apart. The builder band comes right after the
     // hero: it is the product's idea. Featured and Deals sit closer together,
-    // as one catalog group, and the closing call back to the builder ends the
-    // page with its own margin.
-    <Container className="flex flex-col gap-20">
+    // as one catalog group. The page ends on the brands: the band already
+    // holds both ways into the builder, and a page never says a thing twice.
+    <Container className="mb-16 flex flex-col gap-20">
       {/* The hero and the builder band sit closer (40px), so the band's
           three verdicts reach the first screen at 1440 × 900 */}
       <div className="flex flex-col gap-10">
@@ -75,29 +74,30 @@ export default async function HomePage() {
         <BuilderBand parts={exampleParts} />
       </div>
       <CategoryGrid categories={categories} />
-      <div className="flex flex-col gap-14">
-        <ProductSection
-          id="featured-products"
-          title="Featured products"
-          description="Hand-picked parts from across the catalog."
-          products={featured}
-          today={today}
-        />
-        <ProductSection
-          id="deals-heading"
-          anchor="deals"
-          title="Deals"
-          description="Parts selling below their list price."
-          products={deals}
-          today={today}
-          action={{
-            label: "View all deals",
-            href: searchHref("", { onSale: true }),
-          }}
-        />
-      </div>
+      <HomeProductSections
+        today={today}
+        sections={[
+          {
+            id: "featured-products",
+            title: "Featured products",
+            description:
+              "Picked by the store. Once you start a build, each card says whether the part fits it.",
+            products: featured,
+          },
+          {
+            id: "deals-heading",
+            anchor: "deals",
+            title: "Deals",
+            description: "Parts selling below their list price.",
+            products: deals,
+            action: {
+              label: "View all deals",
+              href: searchHref("", { onSale: true }),
+            },
+          },
+        ]}
+      />
       <BrandList brands={brands} top={topBrands} />
-      <ClosingCta parts={exampleParts} />
     </Container>
   )
 }

@@ -11,13 +11,19 @@ import { cn, focusRing } from "@/lib/utils"
 // server render and until the saved build has been read (useBuild, after
 // mounting), then "Continue your build" when the saved build holds parts, so
 // the first client render matches the server's.
-export function BuildCta({ className }: { className?: string }) {
+export function BuildCta({
+  variant = "default",
+  className,
+}: {
+  variant?: "default" | "outline"
+  className?: string
+}) {
   const saved = useBuild((state) => state.hydrated && state.items.length > 0)
   return (
     <Link
       href="/builder"
       className={cn(
-        buttonVariants({ size: "lg" }),
+        buttonVariants({ size: "lg", variant }),
         "h-9 gap-2 px-4 text-sm",
         focusRing,
         className

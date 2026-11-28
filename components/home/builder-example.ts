@@ -1,10 +1,11 @@
 import type { Fit } from "@/lib/build-state/fit"
 import type { Slot } from "@/lib/builder"
 
-// The home page's worked example of the PC Builder (BuilderBand): a build of
-// two seed parts and three candidates, one per verdict. Written out, so the
-// static home page needs no rules engine or seed data at runtime, but
-// builder-example.test.ts recomputes every verdict and message with
+// The home page's worked example of the PC Builder (BuilderBand): a complete
+// build of eight seed parts with no issues (spec 001's build A), and three
+// swaps, one per verdict. Written out, so the static home page needs no rules
+// engine or seed data at runtime, but builder-example.test.ts checks the
+// build with checkBuild and recomputes every verdict and message with
 // checkCandidate on the seed parts, so a rule or data change that alters what
 // the builder would say breaks a test instead of leaving this out of date.
 
@@ -13,14 +14,15 @@ export type ExampleCandidate = {
   // The seed part's SKU, which the test resolves
   sku: string
   name: string
-  // The build's part this one would take the place of (one-part slots)
-  replaces?: string
-  // A plain-language reading of the verdict, for a first-time builder; the
-  // builder's own message follows it
+  // The build's part this one would take the place of
+  replaces: string
+  // A plain-language reading of the verdict, for a first-time builder. An
+  // error shows the builder's own message instead, which already says why.
   plain?: string
   fit: Exclude<Fit, { kind: "none" | "in-build" }>
 }
 
+// In the builder's slot order
 export const EXAMPLE_BUILD: readonly {
   slot: Slot
   sku: string
@@ -32,14 +34,37 @@ export const EXAMPLE_BUILD: readonly {
     sku: "90MB1BP0-M0AAY0",
     name: "ASUS ROG Strix B650-A Gaming WiFi",
   },
-]
-
-export const EXAMPLE_CANDIDATES: readonly ExampleCandidate[] = [
   {
     slot: "memory",
     sku: "CMK32GX5M2B6000C30",
     name: "Corsair Vengeance DDR5-6000 32 GB (2×16 GB) CL30",
-    plain: "DDR5, the memory type this board takes.",
+  },
+  { slot: "storage", sku: "MZ-V9P1T0BW", name: "Samsung 990 PRO 1TB NVMe SSD" },
+  {
+    slot: "gpu",
+    sku: "DUAL-RTX4060-O8G",
+    name: "ASUS Dual GeForce RTX 4060 OC Edition 8GB",
+  },
+  { slot: "case", sku: "LAN216X", name: "Lian Li LANCOOL 216 Black" },
+  {
+    slot: "psu",
+    sku: "MPE-5501-ACAAB",
+    name: "Cooler Master MWE 550 Bronze V2",
+  },
+  {
+    slot: "cpu-cooler",
+    sku: "PA120 SE",
+    name: "Thermalright Peerless Assassin 120 SE",
+  },
+]
+
+export const EXAMPLE_CANDIDATES: readonly ExampleCandidate[] = [
+  {
+    slot: "gpu",
+    sku: "PRIME-RTX5070-O12G",
+    name: "ASUS Prime GeForce RTX 5070 OC Edition 12GB",
+    replaces: "ASUS Dual GeForce RTX 4060 OC Edition 8GB",
+    plain: "A faster card, and the 550 W power supply still has room for it.",
     fit: { kind: "fits" },
   },
   {
@@ -69,7 +94,7 @@ export const EXAMPLE_CANDIDATES: readonly ExampleCandidate[] = [
     slot: "memory",
     sku: "KF432C16BBK2/16",
     name: "Kingston FURY Beast DDR4-3200 16 GB (2×8 GB) CL16",
-    plain: "Wrong memory type: it won't go in this board.",
+    replaces: "Corsair Vengeance DDR5-6000 32 GB (2×16 GB) CL30",
     fit: {
       kind: "errors",
       issues: [

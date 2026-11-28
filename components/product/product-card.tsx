@@ -23,12 +23,12 @@ type ProductCardProps = {
   // bought (docs/specs/021-slot-picker, Rules › Greyed cards). The card is
   // muted, the text keeps its contrast.
   greyed?: boolean
-  // A 16:9 image box instead of the square, for teaser rows (the home page)
-  // where the name and price should lead
-  wideImage?: boolean
   // Shown under the card, above the link that covers it, so its buttons
   // stay clickable: the picker's badges, reasons and action
   children?: ReactNode
+  // Text-only extra under the name and summary, in the text column (the home
+  // page's "Fits your build" hint). Not clickable: the card's link covers it.
+  hint?: ReactNode
   className?: string
 }
 
@@ -46,8 +46,8 @@ export function ProductCard({
   loading,
   headingLevel = 3,
   greyed = false,
-  wideImage = false,
   children,
+  hint,
   className,
 }: ProductCardProps) {
   const Heading = `h${headingLevel}` as const
@@ -65,13 +65,12 @@ export function ProductCard({
         loading={loading}
         className={cn(
           layout === "grid" ? "w-full" : "size-24 shrink-0",
-          wideImage && "aspect-video",
           greyed && "opacity-50 grayscale"
         )}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="text-xs text-muted-foreground">{product.brand}</p>
-        <Heading className="text-sm leading-snug font-medium text-pretty">
+        <Heading className="text-sm leading-snug font-medium text-balance">
           <Link
             href={productHref(product.categorySlug, product.slug)}
             className="outline-none after:absolute after:inset-0 after:rounded-lg hover:underline"
@@ -85,6 +84,7 @@ export function ProductCard({
             {product.summary}
           </p>
         )}
+        {hint}
       </div>
       <div
         className={cn(
@@ -95,7 +95,8 @@ export function ProductCard({
         <div
           className={cn(
             "flex flex-wrap items-baseline gap-x-2",
-            layout === "list" && "justify-end"
+            // Stacked in a list row, so a struck price never wraps alone
+            layout === "list" && "flex-col items-end"
           )}
         >
           <p className="font-semibold tabular-nums">

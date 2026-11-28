@@ -44,7 +44,6 @@ test("shows the sections in order", async ({ page }) => {
     "Featured products",
     "Deals",
     "Shop by brand",
-    "Share it, or send the whole build to your cart",
   ]
   const tops: number[] = []
   for (const name of names) {
@@ -156,6 +155,9 @@ test("the builder band shows real verdicts and starts a build", async ({
   await expect(band).toContainText("Fits, with warnings")
   await expect(band).toContainText("Doesn't fit your build")
   await expect(band).toContainText("takes DDR5")
+  // The example is complete and priced
+  await expect(band).toContainText("All 8 parts fit")
+  await expect(band).toContainText(/Total\s*₱[\d,]+\.\d\d/)
   await expect(
     band.getByRole("link", { name: "AMD Ryzen 7 9800X3D" })
   ).toHaveAttribute("href", /^\/cpu\//)
@@ -173,9 +175,10 @@ test("Open this build loads the example into the builder", async ({ page }) => {
   await expect(page).toHaveURL("/builder")
   const main = page.getByRole("main")
   // A one-time tip says what to try next
-  await expect(main.getByText(/Next, choose memory/)).toBeVisible()
+  await expect(main.getByText(/all eight parts fit/)).toBeVisible()
   await expect(main).toContainText("AMD Ryzen 5 7600")
   await expect(main).toContainText("ASUS ROG Strix B650-A Gaming WiFi")
+  await expect(main).toContainText("Thermalright Peerless Assassin 120 SE")
 })
 
 test("the footer links only to pages that exist", async ({ page }) => {

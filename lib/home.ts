@@ -2,9 +2,9 @@ import { unstable_cache } from "next/cache"
 
 import { db } from "@/lib/db"
 import {
-  type ProductCardData,
-  productCardSelect,
-  toProductCardData,
+  type ListingProduct,
+  listingSelect,
+  toListingProduct,
 } from "@/lib/products"
 
 // The home page's product data (docs/specs/016-home-page). Shared and
@@ -20,9 +20,11 @@ export const HOME_LIMIT = 4
 // How long out-of-band changes (the seed, the Neon console) can take to show
 const HOME_REVALIDATE = 600
 
+// Listing products, so the cards can show "Fits your build" against the
+// saved build (docs/specs/023-fits-your-build-hints)
 export type HomeProducts = {
-  featured: ProductCardData[]
-  deals: ProductCardData[]
+  featured: ListingProduct[]
+  deals: ListingProduct[]
 }
 
 export type HomeBrand = { name: string; slug: string }
@@ -39,7 +41,7 @@ export async function loadHomeProducts(
       status: "ACTIVE",
       sku: { notIn: [...excludeSkus] },
     },
-    select: { id: true, ...productCardSelect },
+    select: listingSelect,
     orderBy: [
       { category: { sortOrder: "asc" } },
       { name: "asc" },
@@ -48,7 +50,7 @@ export async function loadHomeProducts(
     take: HOME_LIMIT,
   })
   const deals = await loadDeals(featured.map(({ id }) => id))
-  return { featured: featured.map(toProductCardData), deals }
+  return { featured: featured.map(toListingProduct), deals }
 }
 
 // Active products on sale (a sale price below the list price) that can be
@@ -57,7 +59,7 @@ export async function loadHomeProducts(
 // the bigger saving, then name and id. A typed orderBy can't sort by an
 // expression, so one raw query picks the ids, like getRelatedProducts.
 // bigint: the saving × 100 can pass the int range near the price cap.
-async function loadDeals(excludeIds: string[]): Promise<ProductCardData[]> {
+async function loadDeals(excludeIds: string[]): Promise<ListingProduct[]> {
   const rows = await db.$queryRaw<{ id: string }[]>`
     SELECT "id" FROM "Product"
     WHERE "status" = 'ACTIVE'
@@ -73,11 +75,11 @@ async function loadDeals(excludeIds: string[]): Promise<ProductCardData[]> {
   const position = new Map(rows.map(({ id }, index) => [id, index]))
   const products = await db.product.findMany({
     where: { id: { in: [...position.keys()] } },
-    select: { id: true, ...productCardSelect },
+    select: listingSelect,
   })
   return products
     .sort((a, b) => position.get(a.id)! - position.get(b.id)!)
-    .map(toProductCardData)
+    .map(toListingProduct)
 }
 
 // Brands with at least one active product, for Shop by brand. Sorted here,
@@ -133,10 +135,16 @@ export const getHomeBrands = unstable_cache(loadHomeBrands, ["home-brands"], {
 
 // The home page's worked builder example (components/home/builder-example.ts)
 // names seed parts by SKU. This finds the ones that are still active, for
-// the links to their product pages and for Open in builder. A part that was
-// retired or renamed in Admin just loses its link; the example's text is
-// checked against the seed by its own test.
-export type ExamplePart = { id: string; slug: string; categorySlug: string }
+// the links to their product pages, the build's prices and Open in builder.
+// A part that was retired in Admin loses its link and price; the example's
+// text is checked against the seed by its own test.
+export type ExamplePart = {
+  id: string
+  slug: string
+  categorySlug: string
+  // effectivePrice, in centavos: what the shopper pays
+  price: number
+}
 
 export async function loadExampleParts(
   skus: readonly string[]
@@ -147,13 +155,19 @@ export async function loadExampleParts(
       id: true,
       sku: true,
       slug: true,
+      effectivePrice: true,
       category: { select: { slug: true } },
     },
   })
   return Object.fromEntries(
     rows.map((row) => [
       row.sku,
-      { id: row.id, slug: row.slug, categorySlug: row.category.slug },
+      {
+        id: row.id,
+        slug: row.slug,
+        categorySlug: row.category.slug,
+        price: row.effectivePrice,
+      },
     ])
   )
 }

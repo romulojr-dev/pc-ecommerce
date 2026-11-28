@@ -190,7 +190,7 @@ test("search results use each product's own slot (E31)", async ({
   )
 })
 
-test("similar products and the home page have no hint (E32)", async ({
+test("similar products have no hint, the home page's cards do (E32)", async ({
   page,
   request,
 }) => {
@@ -200,12 +200,17 @@ test("similar products and the home page have no hint (E32)", async ({
   await expect(similar).toBeVisible()
   await expect(similar).not.toContainText(/Fits your build|Doesn't fit/)
 
+  // Changed by the home page critique fixes: Featured and Deals carry the
+  // hint (the builder band's example verdicts are static text)
   await page.goto("/")
-  await expect(page.getByRole("main")).toBeVisible()
   await settle(page)
-  await expect(page.getByRole("main")).not.toContainText(
-    /Fits your build|Doesn't fit your build|In your build/
-  )
+  await expect(
+    page
+      .getByRole("region", { name: "Featured products", exact: true })
+      .getByText(
+        /Fits your build|Fits, with warnings|Doesn't fit your build|In your build/
+      )
+  ).not.toHaveCount(0)
 })
 
 test("a failed parts request shows no hint and leaves the build alone (E33)", async ({
