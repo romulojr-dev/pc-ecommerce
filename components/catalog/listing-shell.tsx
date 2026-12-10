@@ -1,8 +1,17 @@
 "use client"
 
+import { ChevronDownIcon, SlidersHorizontalIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { createContext, use, useCallback, useTransition } from "react"
+import {
+  createContext,
+  use,
+  useCallback,
+  useId,
+  useState,
+  useTransition,
+} from "react"
 
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 type Navigate = (href: string, optimistic?: () => void) => void
@@ -34,6 +43,10 @@ type ListingShellProps = {
 // The listing's two columns: filters on the left, results on the right. It
 // owns the navigation transition, so the results are marked busy (and dimmed)
 // while a filter's new results load. Both columns stay server-rendered.
+// Below lg the columns stack, and the filters fold behind a "Filters" button
+// (closed at first, in the server render too), so a phone sees products
+// without scrolling past every filter; the active-filter chips stay with the
+// results.
 export function ListingShell({
   sidebar,
   announcement,
@@ -41,6 +54,8 @@ export function ListingShell({
 }: ListingShellProps) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const filtersId = useId()
 
   const navigate = useCallback<Navigate>(
     (href, optimistic) => {
@@ -55,8 +70,35 @@ export function ListingShell({
 
   return (
     <NavigateContext value={navigate}>
-      <div className="mt-6 grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        {sidebar}
+      <div className="mt-6 grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full justify-between lg:hidden"
+            aria-expanded={filtersOpen}
+            aria-controls={filtersId}
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            <span className="flex items-center gap-2">
+              <SlidersHorizontalIcon aria-hidden="true" />
+              Filters
+            </span>
+            <ChevronDownIcon
+              aria-hidden="true"
+              className={cn(
+                "transition-transform",
+                filtersOpen && "rotate-180"
+              )}
+            />
+          </Button>
+          <div
+            id={filtersId}
+            className={cn("mt-4 lg:mt-0 lg:block", !filtersOpen && "hidden")}
+          >
+            {sidebar}
+          </div>
+        </div>
         <div
           aria-busy={isPending}
           className={cn(

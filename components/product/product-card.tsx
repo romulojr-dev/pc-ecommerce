@@ -53,8 +53,12 @@ export function ProductCard({
   const Heading = `h${headingLevel}` as const
   const status = getStockStatus(product, today)
 
+  // A list row puts the price beside the name from sm up; on a phone the
+  // price drops under the name, so the name keeps the row's width
   const rowClass =
-    layout === "grid" ? "flex flex-col gap-3" : "flex items-center gap-4"
+    layout === "grid"
+      ? "flex flex-col gap-3"
+      : "grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 sm:flex sm:items-center sm:gap-4"
 
   const row = (
     <>
@@ -64,7 +68,9 @@ export function ProductCard({
         sizes={sizes}
         loading={loading}
         className={cn(
-          layout === "grid" ? "w-full" : "size-24 shrink-0",
+          layout === "grid"
+            ? "w-full"
+            : "row-span-2 size-20 shrink-0 self-start sm:size-24 sm:self-center",
           greyed && "opacity-50 grayscale"
         )}
       />
@@ -89,14 +95,15 @@ export function ProductCard({
       <div
         className={cn(
           "flex flex-col gap-0.5",
-          layout === "list" && "shrink-0 items-end text-right"
+          layout === "list" &&
+            "col-start-2 shrink-0 sm:col-start-auto sm:items-end sm:text-right"
         )}
       >
         <div
           className={cn(
             "flex flex-wrap items-baseline gap-x-2",
             // Stacked in a list row, so a struck price never wraps alone
-            layout === "list" && "flex-col items-end"
+            layout === "list" && "sm:flex-col sm:items-end"
           )}
         >
           <p className="font-semibold tabular-nums">

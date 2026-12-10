@@ -36,7 +36,10 @@ export function ListingSort({ target, state }: ListingSortProps) {
 
   return (
     <div className="flex items-center gap-2">
-      <span id={labelId} className="text-sm text-muted-foreground">
+      <span
+        id={labelId}
+        className="text-sm whitespace-nowrap text-muted-foreground"
+      >
         Sort by
       </span>
       <Select
@@ -48,7 +51,7 @@ export function ListingSort({ target, state }: ListingSortProps) {
           }
         }}
       >
-        <SelectTrigger aria-labelledby={labelId} className="w-48">
+        <SelectTrigger aria-labelledby={labelId} className="w-40 sm:w-48">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
