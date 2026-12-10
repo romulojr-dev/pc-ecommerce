@@ -37,11 +37,11 @@ async function startCheckout(page: Page) {
   await page.goto("/cart")
   await page.getByRole("link", { name: "Checkout" }).click()
   await expect(page).toHaveURL("/checkout")
-  await expect(page.getByLabel("Email")).toBeEnabled()
+  await expect(page.getByLabel("Email", { exact: true })).toBeEnabled()
 }
 
 async function fillContact(page: Page) {
-  await page.getByLabel("Email").fill("ana@example.com")
+  await page.getByLabel("Email", { exact: true }).fill("ana@example.com")
   await page.getByLabel("Full name").fill("Ana Santos")
   await page.getByLabel("Mobile number").fill("0917 123 4567")
 }
@@ -90,7 +90,9 @@ test("cart → details → review with the fee and total (N2, N3, N4, A1, R1)", 
 
   // A reload in the same tab keeps what was entered (N3)
   await page.reload()
-  await expect(page.getByLabel("Email")).toHaveValue("ana@example.com")
+  await expect(page.getByLabel("Email", { exact: true })).toHaveValue(
+    "ana@example.com"
+  )
   await expect(page.getByLabel("Mobile number")).toHaveValue("0917 123 4567")
   await expect(page.getByLabel("Region", { exact: true })).toHaveValue(
     "1300000000"
@@ -216,8 +218,11 @@ test("empty fields explain themselves and focus the first one (N6)", async ({
   await expect(page.getByText("Enter your mobile number.")).toBeVisible()
   await expect(page.getByText("Choose your region.")).toBeVisible()
   await expect(page.getByText("Enter your street address.")).toBeVisible()
-  await expect(page.getByLabel("Email")).toBeFocused()
-  await expect(page.getByLabel("Email")).toHaveAttribute("aria-invalid", "true")
+  await expect(page.getByLabel("Email", { exact: true })).toBeFocused()
+  await expect(page.getByLabel("Email", { exact: true })).toHaveAttribute(
+    "aria-invalid",
+    "true"
+  )
 })
 
 test("a link to the review without saved details goes to step 1 (N5)", async ({
@@ -225,7 +230,7 @@ test("a link to the review without saved details goes to step 1 (N5)", async ({
 }) => {
   await addToCart(page, RYZEN)
   await page.goto("/checkout")
-  await expect(page.getByLabel("Email")).toBeEnabled()
+  await expect(page.getByLabel("Email", { exact: true })).toBeEnabled()
   await page.evaluate(() => sessionStorage.clear())
 
   let reviewed = false
@@ -237,7 +242,7 @@ test("a link to the review without saved details goes to step 1 (N5)", async ({
   await page.goto("/checkout?step=review")
   await expect(page).toHaveURL("/checkout")
   await expect(heading(page, "Contact and delivery")).toBeVisible()
-  await expect(page.getByLabel("Email")).toHaveValue("")
+  await expect(page.getByLabel("Email", { exact: true })).toHaveValue("")
   // A first load moves no focus (N19)
   await expect(heading(page, "Contact and delivery")).not.toBeFocused()
   expect(reviewed).toBe(false)

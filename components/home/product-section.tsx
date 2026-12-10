@@ -1,57 +1,96 @@
+"use client"
+
+import { useMemo } from "react"
+
+import { FitBadge } from "@/components/fit/fit-badge"
 import { HomeSection } from "@/components/home/home-section"
 import { ProductCard } from "@/components/product/product-card"
-import type { ProductCardData } from "@/lib/products"
+import { useFitsOrExample } from "@/hooks/use-fits"
+import type { Fit, FitPart } from "@/lib/build-state/fit"
+import type { ListingProduct } from "@/lib/products"
 
-type ProductSectionProps = {
+export type HomeProductSection = {
   id: string
   title: string
   description: string
-  products: ProductCardData[]
-  // Today in Manila (manilaToday()), for pre-order labels
-  today: string
+  products: ListingProduct[]
   action?: { label: string; href: string }
-  // Set on Deals, the target of the hero's "Shop deals"
+  // An id to link to the section (Deals has #deals)
   anchor?: string
 }
 
-// Featured products or Deals (docs/specs/016-home-page): a row of product
-// cards, or nothing when there are none. The cards are below the fold, so
-// their images load lazily and never compete with the hero.
-export function ProductSection({
-  id,
-  title,
-  description,
-  products,
+// Featured products and Deals (docs/specs/016-home-page): compact rows of
+// product cards, two per line from md up, with a small image so names and
+// prices lead. A section with no products renders nothing. Each card carries
+// the "Fits your build" hint against the saved build (docs/specs/023), or,
+// with no saved build, against the builder band's example build, labelled
+// as such, so a first visit sees the builder's verdicts here too. One parts
+// request for both sections, and the badge's one-line box is there from the
+// server render on, so nothing moves when the hints arrive.
+export function HomeProductSections({
+  sections,
+  example,
   today,
-  action,
-  anchor,
-}: ProductSectionProps) {
-  if (products.length === 0) return null
+}: {
+  sections: HomeProductSection[]
+  // The example build's parts, or null when one of them is gone
+  example: FitPart[] | null
+  // Today in Manila (manilaToday()), for pre-order labels
+  today: string
+}) {
+  const withFit = useMemo(
+    () =>
+      sections.flatMap(({ products }) =>
+        products.flatMap((product) => (product.fit ? [product.fit] : []))
+      ),
+    [sections]
+  )
+  const { fits, against } = useFitsOrExample(withFit, example)
+  const fitById = new Map<string, Fit | undefined>(
+    withFit.map((part, index) => [part.id, fits?.[index]])
+  )
+
   return (
-    <div id={anchor} className="scroll-mt-8">
-      <HomeSection
-        id={id}
-        title={title}
-        description={description}
-        action={action}
-      >
-        <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {products.map((product) => (
-            <li key={product.slug}>
-              <ProductCard
-                product={product}
-                layout="grid"
-                today={today}
-                headingLevel={3}
-                loading="lazy"
-                className="h-full"
-                // 4 columns in the 1280 px container, 2 below lg
-                sizes="(min-width: 1280px) 296px, (min-width: 1024px) 23vw, 45vw"
-              />
-            </li>
-          ))}
-        </ul>
-      </HomeSection>
+    <div className="flex flex-col gap-14">
+      {sections.map(({ id, title, description, products, action, anchor }) =>
+        products.length === 0 ? null : (
+          <div key={id} id={anchor} className="scroll-mt-8">
+            <HomeSection
+              id={id}
+              title={title}
+              description={description}
+              action={action}
+            >
+              <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {products.map((product) => (
+                  <li key={product.slug}>
+                    <ProductCard
+                      product={product}
+                      layout="list"
+                      today={today}
+                      headingLevel={3}
+                      loading="lazy"
+                      className="h-full"
+                      sizes="96px"
+                      hint={
+                        product.fit && (
+                          <div className="mt-1">
+                            <FitBadge
+                              fit={fitById.get(product.fit.id) ?? null}
+                              against={against}
+                              showReason
+                            />
+                          </div>
+                        )
+                      }
+                    />
+                  </li>
+                ))}
+              </ul>
+            </HomeSection>
+          </div>
+        )
+      )}
     </div>
   )
 }

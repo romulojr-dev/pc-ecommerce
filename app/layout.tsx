@@ -45,6 +45,9 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
+      // Next turns smooth scrolling off during route changes, so a
+      // navigation lands at once (and stops warning about it)
+      data-scroll-behavior="smooth"
       className={cn(
         // Smooth scrolling for in-page links (the home page's "Shop deals"),
         // only when the visitor allows motion

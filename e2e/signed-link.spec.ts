@@ -51,11 +51,11 @@ async function placeOrder(page: Page): Promise<string> {
 
   await page.goto("/cart")
   await page.getByRole("link", { name: "Checkout" }).click()
-  await expect(page.getByLabel("Email")).toBeEnabled()
+  await expect(page.getByLabel("Email", { exact: true })).toBeEnabled()
   // Its own recipient: the sender caps one address at five emails a day, and
   // the order specs place many (docs/specs/036-order-emails)
   await page
-    .getByLabel("Email")
+    .getByLabel("Email", { exact: true })
     .fill(`e2e-link-${Date.now().toString(36)}@example.com`)
   await page.getByLabel("Full name").fill("Ana Santos")
   await page.getByLabel("Mobile number").fill("0917 123 4567")

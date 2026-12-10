@@ -36,6 +36,8 @@ export function Builder() {
   const { status, build, loaded, retry, reload, addLoaded } = useBuildParts()
   const noticeChanges = useBuild((state) => state.noticeChanges)
   const sharedGone = useBuild((state) => state.sharedGone)
+  const hint = useBuild((state) => state.hint)
+  const hintSlot = useBuild((state) => state.hintSlot)
   const ready = status === "ready"
 
   const summary = useMemo(() => {
@@ -122,7 +124,10 @@ export function Builder() {
   return (
     <div className="flex flex-col gap-6">
       <BuildNotice
-        lines={buildNotice(noticeChanges, sharedGone)}
+        lines={[
+          ...buildNotice(noticeChanges, sharedGone),
+          ...(hint ? [hint] : []),
+        ]}
         onDismiss={dismissNotice}
       />
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -146,6 +151,7 @@ export function Builder() {
                   setQuantity(slot, productId, quantity)
                 }
                 onOpenPicker={openPicker}
+                swapped={ready && slot === hintSlot}
               />
             )
           })}

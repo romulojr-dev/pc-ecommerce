@@ -1,13 +1,24 @@
 import type { Metadata } from "next"
 
-import { BrandList } from "@/components/home/brand-list"
+import { BRANDS_SHOWN, BrandList } from "@/components/home/brand-list"
+import { BuilderBand, exampleFitParts } from "@/components/home/builder-band"
+import {
+  EXAMPLE_BUILD,
+  EXAMPLE_CANDIDATES,
+} from "@/components/home/builder-example"
 import { CategoryGrid } from "@/components/home/category-grid"
+import { DemoGuide } from "@/components/home/demo-guide"
 import { HeroBanner } from "@/components/home/hero-banner"
-import { ProductSection } from "@/components/home/product-section"
-import { TrustStrip } from "@/components/home/trust-strip"
+import { HomeProductSections } from "@/components/home/product-section"
 import { Container } from "@/components/layout/container"
 import { getMenuCategories } from "@/lib/categories"
-import { getHomeBrands, getHomeProducts } from "@/lib/home"
+import { env } from "@/lib/env"
+import {
+  getExampleParts,
+  getHomeBrands,
+  getHomeProducts,
+  getTopBrandSlugs,
+} from "@/lib/home"
 import { searchHref } from "@/lib/listing-params"
 import { socialMetadata } from "@/lib/seo/metadata"
 import { siteConfig } from "@/lib/site"
@@ -31,40 +42,63 @@ export const metadata: Metadata = {
 }
 
 export default async function HomePage() {
-  const [categories, { featured, deals }, brands] = await Promise.all([
-    getMenuCategories(),
-    getHomeProducts(),
-    getHomeBrands(),
-  ])
+  const exampleSkus = [...EXAMPLE_BUILD, ...EXAMPLE_CANDIDATES].map(
+    (part) => part.sku
+  )
+  const [categories, { featured, deals }, brands, topBrands, exampleParts] =
+    await Promise.all([
+      getMenuCategories(),
+      // Featured leaves out the example's parts, which the band shows
+      getHomeProducts(exampleSkus),
+      getHomeBrands(),
+      getTopBrandSlugs(BRANDS_SHOWN),
+      getExampleParts(exampleSkus),
+    ])
+
   // For pre-order labels; as old as the page, at most 10 minutes
   const today = manilaToday()
 
   return (
-    // The sections stack 80px apart; the trust strip's own margin ends the page
-    <Container className="flex flex-col gap-20">
-      <HeroBanner />
+    // The sections stack 80px apart. The builder band comes right after the
+    // hero: it is the product's idea. Featured and Deals sit closer together,
+    // as one catalog group. The page ends on the brands: the band already
+    // holds both ways into the builder, and a page never says a thing twice.
+    <Container className="mb-16 flex flex-col gap-20">
+      {/* The hero and the builder band sit closer (40px), so the band's
+          three verdicts reach the first screen at 1440 × 900 */}
+      <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-3">
+          <HeroBanner />
+          <DemoGuide adminDemo={Boolean(env.DEMO_ACCOUNT_PASSWORD)} />
+        </div>
+        <BuilderBand parts={exampleParts} />
+      </div>
       <CategoryGrid categories={categories} />
-      <ProductSection
-        id="featured-products"
-        title="Featured products"
-        description="Popular picks for new builds and upgrades."
-        products={featured}
+      <HomeProductSections
         today={today}
+        example={exampleFitParts(exampleParts)}
+        sections={[
+          {
+            id: "featured-products",
+            title: "Featured products",
+            description:
+              "Picked by the store. Checked against your build, or the example above.",
+            products: featured,
+          },
+          {
+            id: "deals-heading",
+            anchor: "deals",
+            title: "Deals",
+            description: "Parts selling below their list price.",
+            products: deals,
+            action: {
+              label: "View all deals",
+              href: searchHref("", { onSale: true }),
+            },
+          },
+        ]}
       />
-      <ProductSection
-        id="deals-heading"
-        anchor="deals"
-        title="Deals"
-        description="Limited-time prices on parts that finish a build."
-        products={deals}
-        today={today}
-        action={{
-          label: "View all deals",
-          href: searchHref("", { onSale: true }),
-        }}
-      />
-      <BrandList brands={brands} />
-      <TrustStrip />
+      <BrandList brands={brands} top={topBrands} />
     </Container>
   )
 }

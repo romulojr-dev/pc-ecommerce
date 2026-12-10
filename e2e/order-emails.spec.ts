@@ -56,8 +56,8 @@ async function placeOrder(
 
   await page.goto("/cart")
   await page.getByRole("link", { name: "Checkout" }).click()
-  await expect(page.getByLabel("Email")).toBeEnabled()
-  await page.getByLabel("Email").fill(email)
+  await expect(page.getByLabel("Email", { exact: true })).toBeEnabled()
+  await page.getByLabel("Email", { exact: true }).fill(email)
   await page.getByLabel("Full name").fill("Ana Santos")
   await page.getByLabel("Mobile number").fill("0917 123 4567")
   if (fulfillment === "pickup") {

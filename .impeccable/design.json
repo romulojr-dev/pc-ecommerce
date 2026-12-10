@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-25T00:00:00Z",
+  "generatedAt": "2026-11-28T10:26:04Z",
   "title": "Design System: PC Silicon",
   "extensions": {
     "colorMeta": {
@@ -110,6 +110,10 @@
         "displayName": "Display",
         "purpose": "The home hero's h1 only; light 300 with bold 700 words."
       },
+      "display-narrow": {
+        "displayName": "Display (narrow)",
+        "purpose": "The hero h1 below md: 40px, same weights and tracking."
+      },
       "headline": {
         "displayName": "Headline",
         "purpose": "Each page's h1."
@@ -217,7 +221,7 @@
       "refersTo": "category-tile",
       "description": "Solid, text-only link tile on the home page.",
       "html": "<a class=\"ds-tile\" href=\"#\">Graphics Card</a>",
-      "css": ".ds-tile { display: flex; align-items: flex-start; width: 140px; min-height: 88px; padding: 16px; border-radius: 14px; background: var(--muted, oklch(0.97 0 0)); color: var(--foreground, oklch(0.145 0 0)); font: 600 20px/1.15 Geist, system-ui, sans-serif; letter-spacing: -0.02em; text-decoration: none; overflow-wrap: anywhere; transition: background-color .15s; } .ds-tile:hover { background: #EBEBEB; } .ds-tile:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ring, oklch(0.708 0 0)); }"
+      "css": ".ds-tile { display: flex; align-items: flex-start; width: 140px; min-height: 72px; padding: 16px; border-radius: 14px; background: var(--muted, oklch(0.97 0 0)); color: var(--foreground, oklch(0.145 0 0)); font: 600 18px/1.15 Geist, system-ui, sans-serif; letter-spacing: -0.02em; text-decoration: none; overflow-wrap: anywhere; transition: background-color .15s; } .ds-tile:hover { background: #EBEBEB; } .ds-tile:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ring, oklch(0.708 0 0)); }"
     },
     {
       "name": "Fit Badge",
@@ -232,19 +236,19 @@
       "kind": "custom",
       "refersTo": "hero-banner",
       "description": "The one dark panel: dot grid, light display type with bold words.",
-      "html": "<section class=\"ds-hero\"><h1><strong>Build a PC</strong> that just <strong>works,</strong> with solid tech and&nbsp;<strong>solid value.</strong></h1></section>",
-      "css": ".ds-hero { padding: 44px 48px; border: 1px solid #404040; border-radius: 14px; background-color: #0A0A0A; background-image: radial-gradient(#2A2A2A 1px, transparent 1px); background-size: 14px 14px; color: #FAFAFA; } .ds-hero h1 { margin: 0; max-width: 820px; font: 300 56px/1.05 Geist, system-ui, sans-serif; letter-spacing: -0.035em; } .ds-hero strong { font-weight: 700; }"
+      "html": "<section class=\"ds-hero\"><h1><strong>Build a PC</strong> where every part is <strong>checked</strong> before it reaches your&nbsp;<strong>cart.</strong></h1></section>",
+      "css": ".ds-hero { padding: 32px 48px; border: 1px solid #404040; border-radius: 14px; background-color: #0A0A0A; background-image: radial-gradient(#2A2A2A 1px, transparent 1px); background-size: 14px 14px; color: #FAFAFA; } .ds-hero h1 { margin: 0; max-width: 820px; font: 300 56px/1.05 Geist, system-ui, sans-serif; letter-spacing: -0.035em; } .ds-hero strong { font-weight: 700; }"
     }
   ],
   "narrative": {
     "northStar": "The Quiet Workbench",
-    "overview": "PC Silicon is a tidy builder's bench. The surfaces are white and calm, the tools (filters, quantity steppers, Add to build) sit in reach without shouting, and what stands out is the work itself: the parts, their prices, and whether they fit. Everything is black ink on white paper, set in Geist with tight negative tracking, on softly rounded 14px corners. The one dark object on the bench is the home page's dot-gridded hero panel, which works like the dark mat a builder lays a motherboard on.\n\nThe density is compact, from the shadcn `base-mira` style: 28px controls, 12–14px text in working areas, generous 80px gaps only between home-page sections. Brand lives in precise details (the light-and-bold weight mix in the hero, the `pc`**silicon** wordmark with its globe-and-chip mark, tabular numerals on prices), not in color. Color appears only when it means something: whether a part fits, is out of stock, or has failed.\n\nDark mode is fully supported (`next-themes`, system default, the `d` key toggles it), and every neutral has a dark counterpart in `app/globals.css`.",
+    "overview": "PC Silicon is a tidy builder's bench. The surfaces are white and calm, the tools (filters, quantity steppers, Add to build) sit in reach without shouting, and what stands out is the work itself: the parts, their prices, and whether they fit. Everything is black ink on white paper, set in Geist with tight negative tracking, on softly rounded 14px corners. The one dark object on the bench is the home page's dot-gridded hero panel, which works like the dark mat a builder lays a motherboard on. In dark mode it inverts to a light grey (`neutral-200`, not white, so it doesn't glare) panel with ink type, so it stays the strongest contrast on the page.\n\nThe density is compact, from the shadcn `base-mira` style: 28px controls, 12–14px text in working areas, generous 80px gaps only between home-page sections. Brand lives in precise details (the light-and-bold weight mix in the hero, the `pc`**silicon** wordmark with its globe-and-chip mark, tabular numerals on prices), not in color. Color appears only when it means something: whether a part fits, is out of stock, or has failed.\n\nDark mode is fully supported (`next-themes`, system default, the `d` key toggles it), and every neutral has a dark counterpart in `app/globals.css`.",
     "keyCharacteristics": [
       "Strictly monochrome neutrals; semantic color only for fit, stock and error states.",
       "Flat surfaces: hairline borders, 1px rings and muted fills, no drop shadows.",
       "Geist throughout, with negative tracking on headings and tabular numbers on prices.",
       "Compact controls (28px) with a solid, clearly visible focus ring.",
-      "One dark panel (the hero) and one animated element (the PC Builder shimmer button)."
+      "One contrasting panel (the hero) and one glowing, looping element (the PC Builder shimmer button)."
     ],
     "rules": [
       {
@@ -274,14 +278,14 @@
       },
       {
         "name": "The One Shimmer Rule",
-        "body": "The PC Builder shimmer button (a light travelling around its border, with an inset highlight) is the only animated, glowing element, and it marks the product's differentiator. It stops under `prefers-reduced-motion`. Don't reuse it for other actions.",
+        "body": "The PC Builder shimmer button (a light travelling around its border, with an inset highlight) is the only glowing, looping element, and it marks the product's differentiator. It stops under `prefers-reduced-motion`. Don't reuse it for other actions. The one other authored motion is the category drawer's entrance (a curved edge that settles flat, and its links' letter ripple on hover); it runs only when the visitor opens the drawer and drops its movement under reduced motion. Nothing else animates beyond short color transitions.",
         "section": "elevation"
       }
     ],
     "dos": [
       "Do use the theme tokens (`bg-background`, `text-foreground`, `bg-muted`, `text-muted-foreground`, `border`) so both themes work; fixed neutrals belong only on the hero.",
       "Do pair every status color with text and an icon (`FitLabel`, `StockLine`).",
-      "Do use `focusRing` from `@/lib/utils` (a solid 2px ring with a 2px offset) on links and custom controls; the shadcn default at 30% is too faint on its own.",
+      "Do use `focusRing` from `lib/utils.ts` (a solid 2px ring with a 2px offset) on links and custom controls; the shadcn default at 30% is too faint on its own.",
       "Do set prices in `tabular-nums` with `formatPeso()`, and render product images through `ProductImage` in its Bench Grey square.",
       "Do keep headings tight (−0.02em or tighter) and body text at normal tracking.",
       "Do separate surfaces with a 1px border, a 10% ring or a Bench Grey fill."

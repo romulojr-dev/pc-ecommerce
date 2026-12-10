@@ -31,6 +31,11 @@ export type Fit =
   | { kind: "warnings"; issues: Issue[] }
   | { kind: "errors"; issues: Issue[] }
 
+// Which build a verdict is about: the shopper's saved one, or the home
+// page's example build, which its cards are checked against before there is
+// a saved one
+export type FitAgainst = "saved" | "example"
+
 // A product as a FitPart, or null when it can't be one: outside the builder
 // categories, or specs that don't validate. Every write validates specs (ADR
 // 0001), so that is a bad manual edit; it is logged, and the product gets no
@@ -82,4 +87,26 @@ export function fitOf(build: Build, part: FitPart): Fit {
     return { kind: "errors", issues }
   }
   return issues.length > 0 ? { kind: "warnings", issues } : { kind: "fits" }
+}
+
+// A build of FitParts, one entry each, storage parts side by side: the home
+// page's example build as the rules see it, for checking cards against it
+// before the shopper has a build of their own. FitParts carry only the
+// fields a rule reads, which is all checkCandidate needs (as in `fitOf`).
+export function buildOfFitParts(parts: readonly FitPart[]): Build {
+  const build: Record<string, { part: AnyBuildPart; quantity: number }[]> = {}
+  for (const part of parts) {
+    const entry = {
+      part: {
+        id: part.id,
+        name: part.name,
+        category: part.slot,
+        specs: part.ruleSpecs,
+      } as unknown as AnyBuildPart,
+      quantity: 1,
+    }
+    build[part.slot] =
+      part.slot === "storage" ? [...(build.storage ?? []), entry] : [entry]
+  }
+  return build as Build
 }

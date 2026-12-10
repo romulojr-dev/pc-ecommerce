@@ -13,7 +13,7 @@ type ProductImageProps = {
   sizes: string
   // Lazy by default; pass "eager" when the image is the page's LCP element
   loading?: "lazy" | "eager"
-  // Sets the box size; the box is always square
+  // Sets the box size; the box is square unless this sets an aspect ratio
   className?: string
 }
 

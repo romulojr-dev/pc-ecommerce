@@ -437,3 +437,34 @@ describe("load", () => {
     expect(stored(storage).state.items).toEqual([item("cpu", "mine")])
   })
 })
+
+// The home page's example build: a one-line tip after Open the example build
+describe("hint", () => {
+  test("shows with the notice, is never saved, and Dismiss clears it", () => {
+    const { store, storage } = hydrated()
+    store.getState().load([item("cpu", "ryzen5_7600")], [])
+    store.getState().showHint("Try a memory kit.")
+    expect(store.getState().hint).toBe("Try a memory kit.")
+    expect(JSON.stringify(stored(storage))).not.toContain("Try a memory kit.")
+
+    store.getState().dismissNotice()
+    expect(store.getState().hint).toBeNull()
+  })
+
+  test("can name the slot it is about, cleared with it", () => {
+    const { store } = hydrated()
+    store.getState().showHint("A swap.", "gpu")
+    expect(store.getState().hintSlot).toBe("gpu")
+    store.getState().dismissNotice()
+    expect(store.getState().hintSlot).toBeNull()
+    store.getState().showHint("Plain tip.")
+    expect(store.getState().hintSlot).toBeNull()
+  })
+
+  test("a later Open in builder clears an old hint", () => {
+    const { store } = hydrated()
+    store.getState().showHint("Old tip.")
+    store.getState().load([item("cpu", "x")], [])
+    expect(store.getState().hint).toBeNull()
+  })
+})

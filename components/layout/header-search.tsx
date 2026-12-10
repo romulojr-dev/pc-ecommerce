@@ -35,7 +35,7 @@ function HeaderSearch({ serverQuery }: HeaderSearchProps) {
       key={query}
       action={SEARCH_PATH}
       role="search"
-      className="relative w-full max-w-65"
+      className="relative w-full"
     >
       <Label htmlFor="site-search" className="sr-only">
         Search parts
@@ -53,7 +53,7 @@ function HeaderSearch({ serverQuery }: HeaderSearchProps) {
         enterKeyHint="search"
         placeholder="Search parts…"
         autoComplete="off"
-        className="h-9 rounded-xl border-transparent bg-muted pl-9 md:text-sm dark:bg-muted"
+        className="h-9 rounded-xl border-transparent bg-muted pl-9 placeholder:text-foreground/65 md:text-sm dark:bg-muted"
       />
     </Form>
   )

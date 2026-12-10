@@ -58,8 +58,8 @@ async function reviewPickup(page: Page, email: string) {
   await page.goto("/cart")
   await page.getByRole("link", { name: "Checkout" }).click()
   await expect(page).toHaveURL("/checkout")
-  await expect(page.getByLabel("Email")).toBeEnabled()
-  await page.getByLabel("Email").fill(email)
+  await expect(page.getByLabel("Email", { exact: true })).toBeEnabled()
+  await page.getByLabel("Email", { exact: true }).fill(email)
   await page.getByLabel("Full name").fill("Ana Santos")
   await page.getByLabel("Mobile number").fill("0917 123 4567")
   await page.getByLabel("Store pickup").check()
@@ -160,7 +160,7 @@ test("an applied code is still applied after going back to step 1 (X3)", async (
 
   await page.getByRole("link", { name: "Back to details" }).click()
   await expect(page).toHaveURL("/checkout")
-  await expect(page.getByLabel("Email")).toBeEnabled()
+  await expect(page.getByLabel("Email", { exact: true })).toBeEnabled()
   await page.getByRole("button", { name: "Continue to review" }).click()
 
   await expect(summary(page).getByText("WELCOME10 applied")).toBeVisible()

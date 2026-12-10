@@ -10,7 +10,13 @@ import {
   swap,
 } from "@/test-support/seed-parts"
 
-import { type Fit, fitOf, type FitPart, fitPartOf } from "./fit"
+import {
+  buildOfFitParts,
+  type Fit,
+  fitOf,
+  type FitPart,
+  fitPartOf,
+} from "./fit"
 
 // The "Fits your build" states (docs/specs/023-fits-your-build-hints,
 // E1–E12, E19–E21), against Build A unless said
@@ -223,5 +229,33 @@ describe("fitPartOf", () => {
     expect(fitPartOf(product("cpu", { socket: "AM5" }))).toBeNull()
     expect(error).toHaveBeenCalledOnce()
     error.mockRestore()
+  })
+})
+
+// The home page's cards against the example build (FitParts only)
+describe("buildOfFitParts", () => {
+  const full = buildA()
+  const parts = Object.values(full).flatMap((entries) =>
+    (entries ?? []).map((entry: { part: BuildPart }) => fitPart(entry.part))
+  )
+  const fromFits = buildOfFitParts(parts)
+
+  test("gives every candidate the verdict the full build gives", () => {
+    for (const slot of Object.keys(full) as Slot[]) {
+      for (const part of seedParts(slot)) {
+        expect(kind(fitOf(fromFits, fitPart(part))), part.name).toBe(
+          kind(fitOf(full, fitPart(part)))
+        )
+      }
+    }
+  })
+
+  test("keeps several drives side by side", () => {
+    const [first, second] = seedParts("storage").map(fitPart)
+    const build = buildOfFitParts([first, second])
+    expect(build.storage?.map((entry) => entry.part.id)).toEqual([
+      first.id,
+      second.id,
+    ])
   })
 })

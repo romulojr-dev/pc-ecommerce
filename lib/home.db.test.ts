@@ -1,6 +1,11 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest"
 
-import { HOME_LIMIT, loadHomeBrands, loadHomeProducts } from "@/lib/home"
+import {
+  HOME_LIMIT,
+  loadHomeBrands,
+  loadHomeProducts,
+  loadTopBrandSlugs,
+} from "@/lib/home"
 import { db, resetCatalog } from "@/test-support/db"
 
 // The home page's Featured products, Deals and Shop by brand
@@ -137,13 +142,11 @@ describe("deals", () => {
       // 33.3% off and 33.3% off both floor to 33, so the bigger saving wins
       { name: "Small 33%", price: 3000, salePrice: 2000 },
       { name: "Big 33%", price: 30000, salePrice: 20001 },
-      { name: "34%", price: 100, salePrice: 66 },
-      // Same percent and saving: by name
+      // Same percent and saving: by name (HOME_LIMIT is 4, so four rows)
       { name: "B 20%", price: 1000, salePrice: 800 },
       { name: "A 20%", price: 1000, salePrice: 800 }
     )
     expect((await names()).deals).toEqual([
-      "34%",
       "Big 33%",
       "Small 33%",
       "A 20%",
@@ -207,5 +210,36 @@ describe("brands", () => {
       { name: "beta", slug: "beta" },
       { name: "Zeta", slug: "zeta" },
     ])
+  })
+})
+
+describe("featured without the builder example's parts", () => {
+  it("leaves the excluded SKUs out of Featured", async () => {
+    await insert(
+      { name: "Kept", price: 1000, featured: true },
+      { name: "Example", price: 1000, featured: true }
+    )
+    const { featured } = await loadHomeProducts(["SKU-example"])
+    expect(featured.map((product) => product.name)).toEqual(["Kept"])
+  })
+})
+
+describe("top brands", () => {
+  it("orders by active products, then name, and keeps the limit", async () => {
+    const [{ id: zetaId }, { id: betaId }] = await Promise.all([
+      db.brand.create({ data: { name: "Zeta", slug: "zeta" } }),
+      db.brand.create({ data: { name: "Beta", slug: "beta" } }),
+    ])
+    await insert(
+      { name: "Z1", price: 1000, brandId: zetaId },
+      { name: "Z2", price: 1000, brandId: zetaId },
+      // Drafts don't count
+      { name: "B1", price: 1000, brandId: betaId },
+      { name: "B2", price: 1000, brandId: betaId, status: "DRAFT" },
+      { name: "B3", price: 1000, brandId: betaId, status: "DRAFT" },
+      { name: "A1", price: 1000 }
+    )
+    expect(await loadTopBrandSlugs(3)).toEqual(["zeta", "alpha", "beta"])
+    expect(await loadTopBrandSlugs(1)).toEqual(["zeta"])
   })
 })

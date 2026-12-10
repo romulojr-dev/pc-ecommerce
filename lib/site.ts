@@ -29,36 +29,24 @@ export const siteConfig = {
   linkedinUrl: "https://www.linkedin.com/in/romulojr-dev/",
 }
 
-// Placeholder links: most of these routes 404 until their stories ship
-export const footerLinkGroups: FooterLinkGroup[] = [
-  {
-    title: "Shop",
-    links: [
-      { label: "CPUs", href: categoryHref("cpu") },
-      { label: "Graphics Cards", href: categoryHref("gpu") },
-      { label: "Motherboards", href: categoryHref("motherboard") },
-      { label: "Memory", href: categoryHref("memory") },
-      { label: "Storage", href: categoryHref("storage") },
-      { label: "Power Supplies", href: categoryHref("psu") },
-    ],
-  },
-  {
-    title: "Build",
-    links: [
-      { label: "PC Builder", href: "/builder" },
-      { label: "Saved Builds", href: "/account/builds" },
-      { label: "Compatibility Guide", href: "/guides/compatibility" },
-      { label: "Build Guides", href: "/guides" },
-    ],
-  },
-  {
-    title: "Support",
-    links: [
-      { label: "Track Order", href: "/orders/track" },
-      { label: "Shipping & Store Pickup", href: "/help/shipping" },
-      { label: "Returns & Warranty", href: "/help/returns" },
-      { label: "Privacy Policy", href: "/privacy" },
-      { label: "Terms of Service", href: "/terms" },
-    ],
-  },
+// Only pages that exist: a link is added here when its page ships (guides,
+// saved builds, order tracking and the help pages are later stories). The
+// footer's Shop group is the category list itself (getMenuCategories), so it
+// matches the drawer and the home page's tiles.
+export const footerBuildLinks: FooterLink[] = [
+  { label: "PC Builder", href: "/builder" },
+  { label: "Your cart", href: "/cart" },
 ]
+
+// The footer's Shop group ends with Deals, after the categories.
+// searchHref("", { onSale: true }); written out, since lib/listing-params
+// imports this file.
+export const footerDealsLink: FooterLink = {
+  label: "Deals",
+  href: `${SEARCH_PATH}?onSale=1`,
+}
+
+// The sign-in page, which offers the read-only demo account when
+// DEMO_ACCOUNT_PASSWORD is set (spec 039); the footer and the home page's
+// demo guide link to it only then
+export const ADMIN_DEMO_HREF = "/admin/login"

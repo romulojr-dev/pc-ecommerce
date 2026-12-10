@@ -3,7 +3,13 @@
 import { useMemo } from "react"
 
 import { type PartsStatus, useBuildParts } from "@/hooks/use-build-parts"
-import { type Fit, fitOf, type FitPart } from "@/lib/build-state/fit"
+import {
+  buildOfFitParts,
+  type Fit,
+  type FitAgainst,
+  fitOf,
+  type FitPart,
+} from "@/lib/build-state/fit"
 
 // How each product sits in the saved build, for the "Fits your build" hints
 // (docs/specs/023-fits-your-build-hints, Behavior 13–17). One parts request
@@ -28,4 +34,27 @@ export function useFitsStatus(parts: readonly FitPart[]): {
 
 export function useFits(parts: readonly FitPart[]): Fit[] | null {
   return useFitsStatus(parts).fits
+}
+
+// The home page's cards: against the saved build, or, once the saved build
+// has been read and is empty, against the example build (`example`, null
+// when one of its parts is gone), so a first visit already sees verdicts.
+// Before the saved build is read both are null, as in the server render.
+export function useFitsOrExample(
+  parts: readonly FitPart[],
+  example: readonly FitPart[] | null
+): { fits: Fit[] | null; against: FitAgainst } {
+  const { status, items, build } = useBuildParts({ readOnly: true })
+  const exampleBuild = useMemo(
+    () => (example ? buildOfFitParts(example) : null),
+    [example]
+  )
+  const useExample =
+    status === "ready" && items.length === 0 && exampleBuild !== null
+  const fits = useMemo(() => {
+    if (status !== "ready") return null
+    const against = useExample && exampleBuild ? exampleBuild : build
+    return parts.map((part) => fitOf(against, part))
+  }, [status, useExample, exampleBuild, build, parts])
+  return { fits, against: useExample ? "example" : "saved" }
 }
