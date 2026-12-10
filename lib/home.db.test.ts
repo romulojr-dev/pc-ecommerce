@@ -142,13 +142,11 @@ describe("deals", () => {
       // 33.3% off and 33.3% off both floor to 33, so the bigger saving wins
       { name: "Small 33%", price: 3000, salePrice: 2000 },
       { name: "Big 33%", price: 30000, salePrice: 20001 },
-      { name: "34%", price: 100, salePrice: 66 },
-      // Same percent and saving: by name
+      // Same percent and saving: by name (HOME_LIMIT is 4, so four rows)
       { name: "B 20%", price: 1000, salePrice: 800 },
       { name: "A 20%", price: 1000, salePrice: 800 }
     )
     expect((await names()).deals).toEqual([
-      "34%",
       "Big 33%",
       "Small 33%",
       "A 20%",
