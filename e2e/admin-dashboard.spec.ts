@@ -72,7 +72,9 @@ test.describe("owner", () => {
         "A refund recorded later lowers the figure for the day the order was paid."
       )
     ).toBeVisible()
-    await expect(page.getByText("Needs review")).toBeVisible()
+    await expect(
+      page.getByRole("heading", { name: "Needs review" })
+    ).toBeVisible()
   })
 })
 

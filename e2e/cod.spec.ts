@@ -77,8 +77,8 @@ async function review(page: Page, email: string, pickup = false) {
   await page.goto("/cart")
   await page.getByRole("link", { name: "Checkout" }).click()
   await expect(page).toHaveURL("/checkout")
-  await expect(page.getByLabel("Email")).toBeEnabled()
-  await page.getByLabel("Email").fill(email)
+  await expect(page.getByLabel("Email", { exact: true })).toBeEnabled()
+  await page.getByLabel("Email", { exact: true }).fill(email)
   await page.getByLabel("Full name").fill("Ana Santos")
   await page.getByLabel("Mobile number").fill("0917 123 4567")
   if (pickup) await page.getByLabel("Store pickup").check()
@@ -316,7 +316,7 @@ test("the choice survives going back to the details and returning (X6)", async (
 
   await page.getByRole("link", { name: "Back to details" }).click()
   await expect(page).toHaveURL("/checkout")
-  await expect(page.getByLabel("Email")).toBeEnabled()
+  await expect(page.getByLabel("Email", { exact: true })).toBeEnabled()
   await page.getByRole("button", { name: "Continue to review" }).click()
 
   await expect(

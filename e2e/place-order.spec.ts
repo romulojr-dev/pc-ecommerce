@@ -51,11 +51,11 @@ async function startCheckout(page: Page) {
   await page.goto("/cart")
   await page.getByRole("link", { name: "Checkout" }).click()
   await expect(page).toHaveURL("/checkout")
-  await expect(page.getByLabel("Email")).toBeEnabled()
+  await expect(page.getByLabel("Email", { exact: true })).toBeEnabled()
 }
 
 async function fillContact(page: Page) {
-  await page.getByLabel("Email").fill("ana@example.com")
+  await page.getByLabel("Email", { exact: true }).fill("ana@example.com")
   await page.getByLabel("Full name").fill("Ana Santos")
   await page.getByLabel("Mobile number").fill("0917 123 4567")
 }
