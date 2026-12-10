@@ -67,7 +67,7 @@ export function ListingResults({
             misses that they were listed in place and warns about missing keys
             (issue #44). As a Fragment's only child they are in no list. */}
         <Fragment>{summary}</Fragment>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <Fragment>{controls}</Fragment>
           <ToggleGroup
             aria-label="View"
